@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { BrandChrome } from '@/components/BrandChrome'
 import { BhuskuMark } from '@/components/Logo'
 import { HeroNet } from '@/components/HeroNet'
+import { HeroSlides } from '@/components/HeroSlides'
 import { Reveal } from '@/components/Reveal'
 import { BRAND, PRODUCTS, BUSINESS, SCHEDU_URL, EDU_PACK, EDU_PACK_SAVING_INR, EDU_PACK_SAVING_PCT, type Product } from '@/lib/site'
 
@@ -73,48 +74,112 @@ export default function Home() {
     <BrandChrome>
       {/* ── Hero - first section after the nav ── */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#FAF9F5] to-white px-6 pb-24 pt-[72px] sm:px-12">
-        <div className="mx-auto grid max-w-[1180px] items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="max-w-[640px]">
-            <span
-              className="reveal-fade inline-block rounded-full border border-[#ECE6DC] bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#9A8A5E]"
-              style={{ animationDelay: '80ms' }}
-            >
-              Tech &amp; creative studio
-            </span>
-            <h1 className="mt-6 text-[clamp(36px,5.4vw,62px)] font-extrabold leading-[1.04] tracking-[-1.6px] text-[#13111E]">
-              <span className="sr-only">Calm, capable software for the work people actually do.</span>
-              <span aria-hidden="true">
-                {HERO_WORDS.map((w, i) => (
-                  <span key={i} className="reveal-word mr-[0.26em]" style={{ animationDelay: `${140 + i * 55}ms` }}>
-                    <span className={w.accent ? 'text-[#7C6FE0]' : ''}>{w.t}</span>
+        <div className="mx-auto max-w-[1180px]">
+          <HeroSlides
+            labels={['bhusku', 'edU pack']}
+            slides={[
+            <div className="mx-auto grid max-w-[1180px] items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
+              <div className="max-w-[640px]">
+                <span
+                  className="reveal-fade inline-block rounded-full border border-[#ECE6DC] bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#9A8A5E]"
+                  style={{ animationDelay: '80ms' }}
+                >
+                  Tech &amp; creative studio
+                </span>
+                <h1 className="mt-6 text-[clamp(36px,5.4vw,62px)] font-extrabold leading-[1.04] tracking-[-1.6px] text-[#13111E]">
+                  <span className="sr-only">Calm, capable software for the work people actually do.</span>
+                  <span aria-hidden="true">
+                    {HERO_WORDS.map((w, i) => (
+                      <span key={i} className="reveal-word mr-[0.26em]" style={{ animationDelay: `${140 + i * 55}ms` }}>
+                        <span className={w.accent ? 'text-[#7C6FE0]' : ''}>{w.t}</span>
+                      </span>
+                    ))}
                   </span>
-                ))}
-              </span>
-            </h1>
-            <p
-              className="reveal-fade mt-6 max-w-[540px] text-[16.5px] leading-[1.75] text-[#4B5275]"
-              style={{ animationDelay: '640ms' }}
-            >
-              We sweat the details until the tools disappear and the work gets easier. schedU, formU, revU
-              and execU help institutions and teams run timetables, forms, results and the working day.
-            </p>
-            <div className="reveal-fade mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: '740ms' }}>
-              <a href="#products" className="no-underline">
-                <button className="rounded-[10px] bg-[#13111E] px-6 py-[13px] text-[14px] font-bold text-white">
-                  Explore our apps →
-                </button>
-              </a>
-              <Link href="/contact" className="no-underline">
-                <button className="rounded-[10px] border border-[#E8E4FF] bg-white px-6 py-[13px] text-[14px] font-bold text-[#4B5275] transition-colors hover:border-[#7C6FE0] hover:text-[#7C6FE0]">
-                  Get in touch
-                </button>
-              </Link>
-            </div>
-          </div>
+                </h1>
+                <p
+                  className="reveal-fade mt-6 max-w-[540px] text-[16.5px] leading-[1.75] text-[#4B5275]"
+                  style={{ animationDelay: '640ms' }}
+                >
+                  We sweat the details until the tools disappear and the work gets easier. schedU, formU, revU
+                  and execU help institutions and teams run timetables, forms, results and the working day.
+                </p>
+                <div className="reveal-fade mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: '740ms' }}>
+                  <a href="#products" className="no-underline">
+                    <button className="rounded-[10px] bg-[#13111E] px-6 py-[13px] text-[14px] font-bold text-white">
+                      Explore our apps →
+                    </button>
+                  </a>
+                  <Link href="/contact" className="no-underline">
+                    <button className="rounded-[10px] border border-[#E8E4FF] bg-white px-6 py-[13px] text-[14px] font-bold text-[#4B5275] transition-colors hover:border-[#7C6FE0] hover:text-[#7C6FE0]">
+                      Get in touch
+                    </button>
+                  </Link>
+                </div>
+              </div>
 
-          <div className="reveal-fade hidden lg:block" style={{ animationDelay: '320ms' }}>
-            <HeroNet />
-          </div>
+              <div className="reveal-fade hidden lg:block" style={{ animationDelay: '320ms' }}>
+                <HeroNet />
+              </div>
+            </div>,
+            <div className="mx-auto grid max-w-[1180px] items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
+              <div className="max-w-[640px]">
+                <span className="inline-block rounded-full bg-[#13111E] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
+                  New · ed<span className="text-[#B3A9FF]">U</span> pack
+                </span>
+                <h2 className="mt-6 text-[clamp(36px,5.4vw,62px)] font-extrabold leading-[1.04] tracking-[-1.6px] text-[#13111E]">
+                  Every bhusku app. <span className="text-[#7C6FE0]">One pack.</span>
+                </h2>
+                <p className="mt-6 max-w-[540px] text-[16.5px] leading-[1.75] text-[#4B5275]">
+                  schedU, formU, revU and execU for your whole institution on one subscription - and docU joins when it launches.
+                </p>
+                <div className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-2">
+                  <span className="text-[40px] font-black leading-none tracking-[-1px] text-[#13111E]">{inr(EDU_PACK.yearlyINR)}</span>
+                  <span className="text-[15px] text-[#4B5275]">/year</span>
+                  <s className="text-[15px] text-[#9A95BC]">{inr(EDU_PACK.monthlyINR * 12)}</s>
+                  <span className="rounded-full bg-[#D4920E] px-3 py-1 text-[12px] font-bold uppercase tracking-wide text-[#13111E]">
+                    Save {EDU_PACK_SAVING_PCT}%
+                  </span>
+                </div>
+                <div className="mt-2 text-[13.5px] text-[#6B6785]">or {inr(EDU_PACK.monthlyINR)}/month</div>
+                <div className="mt-9 flex flex-wrap items-center gap-3">
+                  <a href="#edu-pack" className="no-underline">
+                    <button className="rounded-[10px] bg-[#13111E] px-6 py-[13px] text-[14px] font-bold text-white">
+                      See the edU pack →
+                    </button>
+                  </a>
+                  <Link href="/contact" className="no-underline">
+                    <button className="rounded-[10px] border border-[#E8E4FF] bg-white px-6 py-[13px] text-[14px] font-bold text-[#4B5275] transition-colors hover:border-[#7C6FE0] hover:text-[#7C6FE0]">
+                      Get in touch
+                    </button>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="hidden lg:block">
+                <div className="relative mx-auto max-w-[440px] rounded-[26px] bg-[#13111E] p-7 shadow-[0_30px_80px_-30px_rgba(76,62,180,0.55)]">
+                  <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#7C6FE0]/40 blur-3xl" />
+                  <div className="relative flex items-center justify-between">
+                    <span className="text-[24px] font-black tracking-[-0.5px] text-white">ed<span className="text-[#B3A9FF]">U</span> pack</span>
+                    <span className="rounded-full bg-[#D4920E] px-2.5 py-0.5 text-[11px] font-bold text-[#13111E]">−{EDU_PACK_SAVING_PCT}%</span>
+                  </div>
+                  <div className="relative mt-5 grid grid-cols-2 gap-3">
+                    {PRODUCTS.map(p => (
+                      <div key={p.name} className={`flex items-center gap-2.5 rounded-[14px] px-3.5 py-3 ${p.status === 'live' ? 'bg-white/[0.08]' : 'border border-dashed border-white/20'}`}>
+                        <BhuskuMark size={26} />
+                        <div className="leading-tight">
+                          <div className="text-[14px] font-bold text-white">{p.base}<span className="text-[#B3A9FF]">U</span></div>
+                          <div className={`text-[10.5px] font-semibold uppercase tracking-wide ${p.status === 'live' ? 'text-[#6EE7A0]' : 'text-[#E8B54A]'}`}>
+                            {p.status === 'live' ? 'Live' : 'Coming soon'}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>,
+            ]}
+          />
         </div>
       </section>
 
@@ -156,7 +221,7 @@ export default function Home() {
 
           <div className="mt-10 grid gap-5 md:grid-cols-2">
             {PRODUCTS.map((p, i) => (
-              <Reveal key={p.name} delay={(i % 2) * 80} className={i === 0 ? 'md:col-span-2' : ''}>
+              <Reveal key={p.name} delay={(i % 2) * 80}>
                 <ProductCard p={p} />
               </Reveal>
             ))}
@@ -215,7 +280,7 @@ export default function Home() {
                     <span className="text-[14px] text-[#C4C0E8]">/year</span>
                   </div>
                   <div className="mt-2 text-[13.5px] text-[#9A95BC]">
-                    <s>{inr(EDU_PACK.monthlyINR * 12)}</s> if paid monthly · {EDU_PACK_SAVING_PCT}% off
+                    <s>{inr(EDU_PACK.monthlyINR * 12)}</s> · {EDU_PACK_SAVING_PCT}% off
                   </div>
                   <div className="mt-5 border-t border-white/10 pt-5">
                     <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">Monthly</span>

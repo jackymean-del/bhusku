@@ -111,7 +111,7 @@ export const PRODUCTS: Product[] = [
 export const EDU_PACK = {
   name: 'edU',
   yearlyINR: 27333,
-  monthlyINR: 2333,
+  monthlyINR: 3333,
 }
 export const EDU_PACK_SAVING_INR = EDU_PACK.monthlyINR * 12 - EDU_PACK.yearlyINR
 export const EDU_PACK_SAVING_PCT = Math.floor((EDU_PACK_SAVING_INR / (EDU_PACK.monthlyINR * 12)) * 100)
