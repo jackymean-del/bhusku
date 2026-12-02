@@ -77,6 +77,7 @@ export default function Home() {
         <div className="mx-auto max-w-[1180px]">
           <HeroSlides
             labels={['bhusku', 'edU pack']}
+            durations={[7000, 14000]}
             slides={[
             <div className="mx-auto grid max-w-[1180px] items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
               <div className="max-w-[640px]">
@@ -130,7 +131,7 @@ export default function Home() {
                   Every bhusku app. <span className="text-[#7C6FE0]">One pack.</span>
                 </h2>
                 <p className="mt-6 max-w-[540px] text-[16.5px] leading-[1.75] text-[#4B5275]">
-                  schedU, formU, revU and execU for your whole institution on one subscription - and docU joins when it launches.
+                  schedU, formU, revU and execU for your whole institution on one subscription. Every new app joins the pack as it launches, at no extra cost.
                 </p>
                 <div className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-2">
                   <span className="text-[40px] font-black leading-none tracking-[-1px] text-[#13111E]">{inr(EDU_PACK.yearlyINR)}</span>
@@ -174,6 +175,13 @@ export default function Home() {
                         </div>
                       </div>
                     ))}
+                    <div className="flex items-center gap-2.5 rounded-[14px] border border-dashed border-[#B3A9FF]/50 px-3.5 py-3">
+                      <span className="grid h-[26px] w-[26px] place-items-center rounded-[8px] bg-[#7C6FE0] text-[18px] font-bold leading-none text-white">+</span>
+                      <div className="leading-tight">
+                        <div className="text-[14px] font-bold text-white">More apps</div>
+                        <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#B3A9FF]">No extra cost</div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -251,7 +259,7 @@ export default function Home() {
                     </span>
                   </div>
                   <p className="mt-3 max-w-[460px] text-[15px] leading-[1.75] text-[#C4C0E8]">
-                    Every bhusku app for your institution on one subscription, with one bill and one place to manage it.
+                    Every bhusku app for your institution on one subscription, with one bill and one place to manage it. Apps we launch later are included at no extra cost.
                   </p>
                   <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
                     {PRODUCTS.map(p => (
@@ -265,6 +273,11 @@ export default function Home() {
                         )}
                       </li>
                     ))}
+                    <li className="flex items-center gap-2.5 text-[14.5px]">
+                      <span className="grid h-5 w-5 place-items-center rounded-full bg-[#7C6FE0] text-[13px] font-bold leading-none text-white">+</span>
+                      <span className="font-bold">More apps</span>
+                      <span className="text-[11px] font-bold uppercase tracking-wide text-[#B3A9FF]">No extra cost</span>
+                    </li>
                   </ul>
                 </div>
 
@@ -294,7 +307,7 @@ export default function Home() {
                       Get the edU pack
                     </button>
                   </Link>
-                  <p className="mt-3 text-center text-[12px] text-[#9A95BC]">Billed in INR via Razorpay. docU joins the pack when it launches.</p>
+                  <p className="mt-3 text-center text-[12px] text-[#9A95BC]">Billed in INR via Razorpay. New apps join the pack as they launch, at no extra cost.</p>
                 </div>
               </div>
             </div>
