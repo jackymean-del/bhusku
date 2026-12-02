@@ -9,7 +9,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react'
 
-const DEFAULT_MS = 7000
+const DEFAULT_MS = 5000
 
 export function HeroSlides({
   slides,

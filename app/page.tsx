@@ -77,7 +77,7 @@ export default function Home() {
         <div className="mx-auto max-w-[1180px]">
           <HeroSlides
             labels={['bhusku', 'edU pack']}
-            durations={[7000, 14000]}
+            durations={[5000, 9000]}
             slides={[
             <div className="mx-auto grid max-w-[1180px] items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
               <div className="max-w-[640px]">
