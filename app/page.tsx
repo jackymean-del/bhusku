@@ -4,7 +4,7 @@ import { BrandChrome } from '@/components/BrandChrome'
 import { BhuskuMark } from '@/components/Logo'
 import { HeroNet } from '@/components/HeroNet'
 import { Reveal } from '@/components/Reveal'
-import { BRAND, PRODUCTS, BUSINESS, SCHEDU_URL } from '@/lib/site'
+import { BRAND, PRODUCTS, BUSINESS, SCHEDU_URL, EDU_PACK, EDU_PACK_SAVING_INR, EDU_PACK_SAVING_PCT, type Product } from '@/lib/site'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -23,18 +23,50 @@ const PRINCIPLES = [
   { n: '03', title: 'Say it straight', body: 'No dark patterns and no features announced before they work. If something isn’t ready, we say so.' },
 ]
 
-// What schedU does, in the words its own pricing page uses.
-const SCHEDU_FEATURES = [
-  'Clash-free timetables',
-  'Cover & substitutions',
-  'Live view of the day',
-  'Parallel groups',
-  'Syllabus tracking',
-  'Fits any institution',
-]
-
 const EYEBROW = 'mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#9A95BC]'
 const H2 = 'text-[clamp(25px,3.5vw,36px)] font-bold leading-[1.15] tracking-[-0.7px] text-[#13111E]'
+const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
+
+// A product's wordmark: its name with the capital U in the brand purple.
+function ProductName({ p, className = '' }: { p: Pick<Product, 'base'>; className?: string }) {
+  return (
+    <span className={`font-black tracking-[-0.4px] text-[#13111E] ${className}`}>
+      {p.base}<span className="text-[#685DBC]">U</span>
+    </span>
+  )
+}
+
+function ProductCard({ p }: { p: Product }) {
+  const live = p.status === 'live'
+  const body = (
+    <div className={`flex h-full flex-col rounded-[18px] border bg-white p-7 transition-all ${live ? 'bm-hover border-[#E8E4FF] hover:border-[#D2C9FF]' : 'border-dashed border-[#E0D9F5] bg-white/60'}`}>
+      <div className="flex items-center gap-3">
+        <BhuskuMark size={40} />
+        <ProductName p={p} className="text-[20px]" />
+        {live ? (
+          <span className="rounded-full bg-[#EDFBF3] px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[#16A34A]">Live</span>
+        ) : (
+          <span className="rounded-full bg-[#FFF6E5] px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[#B7791F]">Coming soon</span>
+        )}
+        {live && (
+          <span className="ml-auto shrink-0 text-[14px] font-bold text-[#4B5275] transition-colors group-hover:text-[#7C6FE0]">Visit →</span>
+        )}
+      </div>
+      <h3 className="mt-4 text-[clamp(17px,2vw,20px)] font-bold leading-[1.3] tracking-[-0.3px] text-[#13111E]">{p.tagline}</h3>
+      <p className="mt-2.5 text-[14px] leading-[1.75] text-[#4B5275]">{p.blurb}</p>
+      <div className="mt-auto flex flex-wrap gap-2 pt-4">
+        {p.features.map(f => (
+          <span key={f} className="rounded-full border border-[#ECE7FF] bg-[#FBFAFF] px-3 py-1 text-[11.5px] font-medium text-[#6B6398]">{f}</span>
+        ))}
+      </div>
+    </div>
+  )
+  return p.href ? (
+    <a href={p.href} className="group block h-full no-underline">{body}</a>
+  ) : (
+    <div className="h-full">{body}</div>
+  )
+}
 
 export default function Home() {
   return (
@@ -63,13 +95,13 @@ export default function Home() {
               className="reveal-fade mt-6 max-w-[540px] text-[16.5px] leading-[1.75] text-[#4B5275]"
               style={{ animationDelay: '640ms' }}
             >
-              We sweat the details until the tools disappear and the work gets easier. Our first product,
-              schedU, helps institutions build and run their timetables.
+              We sweat the details until the tools disappear and the work gets easier. schedU, formU, revU
+              and execU help institutions and teams run timetables, forms, results and the working day.
             </p>
             <div className="reveal-fade mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: '740ms' }}>
-              <a href={SCHEDU_URL} className="no-underline">
+              <a href="#products" className="no-underline">
                 <button className="rounded-[10px] bg-[#13111E] px-6 py-[13px] text-[14px] font-bold text-white">
-                  Explore schedU →
+                  Explore our apps →
                 </button>
               </a>
               <Link href="/contact" className="no-underline">
@@ -92,7 +124,7 @@ export default function Home() {
           <Reveal>
             <p className={EYEBROW}>Who we are</p>
             <h2 className={`max-w-[760px] ${H2}`}>
-              We’d rather ship one tool that truly works than ten that almost do.
+              We’d rather ship tools that truly work than tools that almost do.
             </h2>
             <p className="mt-5 max-w-[620px] text-[15.5px] leading-[1.8] text-[#4B5275]">
               bhusku is small, founder-led and independent. With no investors to answer to, the people
@@ -122,61 +154,94 @@ export default function Home() {
             <h2 className={H2}>Our products</h2>
           </Reveal>
 
-          <div className="mt-10 grid gap-5">
-            {PRODUCTS.map(p => (
-              <Reveal key={p.name} delay={80}>
-                <a href={p.href} className="group block no-underline">
-                  <div className="bm-hover flex flex-col gap-5 rounded-[18px] border border-[#E8E4FF] bg-white p-7 transition-all hover:border-[#D2C9FF] sm:flex-row sm:p-8">
-                    <BhuskuMark size={58} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-[20px] font-black tracking-[-0.4px] text-[#13111E]">
-                          sched<span className="text-[#685DBC]">U</span>
-                        </span>
-                        <span className="rounded-full bg-[#EDFBF3] px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[#16A34A]">Live</span>
-                        <span className="ml-auto shrink-0 text-[14px] font-bold text-[#4B5275] transition-colors group-hover:text-[#7C6FE0]">
-                          Visit →
-                        </span>
-                      </div>
-                      <h3 className="mt-3 text-[clamp(19px,2.4vw,24px)] font-bold leading-[1.25] tracking-[-0.4px] text-[#13111E]">
-                        {p.tagline}
-                      </h3>
-                      <p className="mt-3 max-w-[660px] text-[14.5px] leading-[1.75] text-[#4B5275]">{p.blurb}</p>
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {SCHEDU_FEATURES.map(f => (
-                          <span key={f} className="rounded-full border border-[#ECE7FF] bg-[#FBFAFF] px-3 py-1 text-[11.5px] font-medium text-[#6B6398]">
-                            {f}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </a>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">
+            {PRODUCTS.map((p, i) => (
+              <Reveal key={p.name} delay={(i % 2) * 80} className={i === 0 ? 'md:col-span-2' : ''}>
+                <ProductCard p={p} />
               </Reveal>
             ))}
-            <Reveal delay={120}>
-              <div className="rounded-[18px] border border-dashed border-[#E0D9F5] bg-white/50 px-7 py-6 text-[13.5px] text-[#9A95BC]">
-                More products in the works - <Link href="/contact" className="font-semibold text-[#7C6FE0] no-underline">say hello</Link> if you want to hear first.
-              </div>
-            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* ── Pricing transparency ── */}
+      {/* ── Pricing: the edU pack first, then schedU on its own ── */}
       <section id="pricing" className="border-t border-[#F3F0EA] bg-white px-6 py-24 sm:px-12">
         <div className="mx-auto max-w-[1080px]">
           <Reveal>
             <p className={EYEBROW}>What we charge for</p>
-            <h2 className={H2}>Free to start, priced by size</h2>
+            <h2 className={H2}>One pack for the whole institution</h2>
           </Reveal>
+
           <Reveal delay={90}>
-            <div className="mt-8 max-w-[720px] rounded-[18px] border border-[#EFEBFF] bg-[#FCFBFF] p-7 sm:p-8">
+            <div id="edu-pack" className="relative mt-10 scroll-mt-24 overflow-hidden rounded-[22px] bg-[#13111E] p-7 text-white sm:p-10">
+              <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#7C6FE0]/30 blur-3xl" />
+              <div className="relative grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+                <div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="text-[30px] font-black tracking-[-0.6px]">
+                      ed<span className="text-[#B3A9FF]">U</span> pack
+                    </span>
+                    <span className="rounded-full bg-[#D4920E] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#13111E]">
+                      Save {EDU_PACK_SAVING_PCT}% yearly
+                    </span>
+                  </div>
+                  <p className="mt-3 max-w-[460px] text-[15px] leading-[1.75] text-[#C4C0E8]">
+                    Every bhusku app for your institution on one subscription, with one bill and one place to manage it.
+                  </p>
+                  <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
+                    {PRODUCTS.map(p => (
+                      <li key={p.name} className="flex items-center gap-2.5 text-[14.5px]">
+                        <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold ${p.status === 'live' ? 'bg-[#16A34A] text-white' : 'border border-[#5B5680] text-[#B3A9FF]'}`}>
+                          {p.status === 'live' ? '✓' : '+'}
+                        </span>
+                        <span className="font-bold">{p.base}<span className="text-[#B3A9FF]">U</span></span>
+                        {p.status === 'soon' && (
+                          <span className="text-[11px] font-bold uppercase tracking-wide text-[#E8B54A]">Coming soon</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-[18px] border border-white/10 bg-white/[0.06] p-6 sm:p-7">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">Yearly</span>
+                    <span className="rounded-full bg-[#16A34A]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#6EE7A0]">
+                      Save {inr(EDU_PACK_SAVING_INR)}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-baseline gap-3">
+                    <span className="text-[42px] font-black leading-none tracking-[-1px]">{inr(EDU_PACK.yearlyINR)}</span>
+                    <span className="text-[14px] text-[#C4C0E8]">/year</span>
+                  </div>
+                  <div className="mt-2 text-[13.5px] text-[#9A95BC]">
+                    <s>{inr(EDU_PACK.monthlyINR * 12)}</s> if paid monthly · {EDU_PACK_SAVING_PCT}% off
+                  </div>
+                  <div className="mt-5 border-t border-white/10 pt-5">
+                    <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">Monthly</span>
+                    <div className="mt-1.5 flex items-baseline gap-2">
+                      <span className="text-[24px] font-extrabold">{inr(EDU_PACK.monthlyINR)}</span>
+                      <span className="text-[13.5px] text-[#C4C0E8]">/month</span>
+                    </div>
+                  </div>
+                  <Link href="/contact" className="mt-6 block no-underline">
+                    <button className="w-full rounded-[10px] bg-white px-6 py-[13px] text-[14px] font-bold text-[#13111E]">
+                      Get the edU pack
+                    </button>
+                  </Link>
+                  <p className="mt-3 text-center text-[12px] text-[#9A95BC]">Billed in INR via Razorpay. docU joins the pack when it launches.</p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={120}>
+            <div className="mt-6 max-w-[720px] rounded-[18px] border border-[#EFEBFF] bg-[#FCFBFF] p-7 sm:p-8">
               <p className="text-[15px] leading-[1.8] text-[#4B5275]">
-                schedU is free for institutions of up to {BUSINESS.freeStaff} staff. <strong className="text-[#13111E]">Pro</strong>,
-                which runs the whole working day, is{' '}
-                <strong className="text-[#13111E]">₹{BUSINESS.proYearlyINR.toLocaleString('en-IN')}/year</strong> or{' '}
-                <strong className="text-[#13111E]">₹{BUSINESS.proMonthlyINR}/month</strong> for every{' '}
+                <strong className="text-[#13111E]">Just need timetables?</strong> schedU on its own is free for institutions of up to{' '}
+                {BUSINESS.freeStaff} staff. <strong className="text-[#13111E]">Pro</strong> is{' '}
+                <strong className="text-[#13111E]">{inr(BUSINESS.proYearlyINR)}/year</strong> or{' '}
+                <strong className="text-[#13111E]">{inr(BUSINESS.proMonthlyINR)}/month</strong> for every{' '}
                 {BUSINESS.proStaffPerUnit} staff, up to {BUSINESS.enterpriseAbove}; larger institutions and groups get an Enterprise plan.
                 Billed in INR via Razorpay (UPI, cards &amp; netbanking). Cancel anytime and keep paid features until the end of your
                 billing period, plus {BUSINESS.graceDays} days.

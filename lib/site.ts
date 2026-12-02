@@ -7,15 +7,18 @@
 export const SITE_URL = 'https://bhusku.com'
 export const APP_URL = 'https://app.schedu.bhusku.com'
 export const SCHEDU_URL = 'https://schedu.bhusku.com'
+export const FORMU_URL = 'https://formu.bhusku.com'
+export const REVU_URL = 'https://revu.bhusku.com'
+export const EXECU_URL = 'https://execu.bhusku.com'
 
 export const BRAND = {
   name: 'bhusku',
   tagline: 'Heavy on craft. Full of energy.',
   email: 'hello@bhusku.com',
   // What search results and link previews show for the homepage.
-  seoTitle: 'bhusku - Human-made software, starting with schedU',
+  seoTitle: 'bhusku - Human-made software: schedU, formU, revU and execU',
   seoDescription:
-    'Human-made software from Sambalpur, India. schedU builds conflict-free timetables with transparent, explainable logic - human intelligence, not black-box AI.',
+    'Human-made software from Sambalpur, India: schedU for timetables, formU for forms and approvals, revU for assessment and progress reports, and execU for daily work planning. Human intelligence, not black-box AI.',
 }
 
 // Business identity shown on the site and policy pages. By the owner's choice
@@ -38,15 +41,80 @@ export const BUSINESS = {
   graceDays: 7,
 }
 
-export const PRODUCTS = [
+// Every product, in the order the homepage shows them. `base` is the wordmark
+// before its capital U. Taglines follow each product's own site.
+export type Product = {
+  name: string
+  base: string
+  status: 'live' | 'soon'
+  tagline: string
+  blurb: string
+  features: string[]
+  href?: string
+}
+
+export const PRODUCTS: Product[] = [
   {
     name: 'schedU',
+    base: 'sched',
+    status: 'live',
     tagline: 'Built with human intelligence, not black-box AI.',
     blurb:
       'A real timetable isn’t a guess. schedU is the lived experience of building real schedules - the rules, the edge cases, the fairness - planned, turned into transparent logic, and implemented so you can see exactly why every decision was made. Predictable, explainable, and yours to override.',
+    features: ['Clash-free timetables', 'Cover & substitutions', 'Live view of the day', 'Syllabus tracking'],
     href: SCHEDU_URL,
   },
+  {
+    name: 'formU',
+    base: 'form',
+    status: 'live',
+    tagline: 'Dynamic forms. Effortless workflows.',
+    blurb:
+      'Build forms for admissions, requests and feedback, collect what you need, send each submission through the right approvals and manage every response in one place.',
+    features: ['Form builder', 'Approval workflows', 'Every submission in one place'],
+    href: FORMU_URL,
+  },
+  {
+    name: 'revU',
+    base: 'rev',
+    status: 'live',
+    tagline: 'Assessment and progress reports, in your words.',
+    blurb:
+      'revU records every mark exactly, keeps absent and exempt apart from zero, and turns them into results and progress reports families understand - in each institution’s own words.',
+    features: ['Exact marks', 'Absent & exempt kept apart', 'Progress reports'],
+    href: REVU_URL,
+  },
+  {
+    name: 'execU',
+    base: 'exec',
+    status: 'live',
+    tagline: 'A daily work planner for teams.',
+    blurb:
+      'Plan the day, update progress, flag what is blocked and carry unfinished work forward, while the whole team sees where everything stands.',
+    features: ['Plan the day', 'Flag blockers', 'Carry work forward'],
+    href: EXECU_URL,
+  },
+  {
+    name: 'docU',
+    base: 'doc',
+    status: 'soon',
+    tagline: 'Your documents, organised and under control.',
+    blurb:
+      'A document workspace where nothing is seen without permission, access can expire on a set date, and sharing points to one copy instead of many.',
+    features: ['Permission first', 'Time-locked access', 'One copy, shared safely'],
+  },
 ]
+
+// The edU pack: every bhusku product for an institution, on one subscription.
+// The yearly price is the discounted one; the saving is worked out against
+// paying monthly for twelve months.
+export const EDU_PACK = {
+  name: 'edU',
+  yearlyINR: 27333,
+  monthlyINR: 2333,
+}
+export const EDU_PACK_SAVING_INR = EDU_PACK.monthlyINR * 12 - EDU_PACK.yearlyINR
+export const EDU_PACK_SAVING_PCT = Math.floor((EDU_PACK_SAVING_INR / (EDU_PACK.monthlyINR * 12)) * 100)
 
 // Human-readable "last updated" dates for the policy pages. Update the one
 // for a page whenever its wording changes.
