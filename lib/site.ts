@@ -106,15 +106,20 @@ export const PRODUCTS: Product[] = [
 ]
 
 // The edU pack: every bhusku product for an institution, on one subscription.
-// The yearly price is the discounted one; the saving is worked out against
-// paying monthly for twelve months.
+// Regular prices, plus the inaugural offer shown as the price to pay now. The
+// offer percentages compare like with like: offer yearly against regular
+// yearly, offer monthly against regular monthly.
 export const EDU_PACK = {
   name: 'edU',
-  yearlyINR: 27333,
-  monthlyINR: 3333,
+  yearlyINR: 12333,
+  monthlyINR: 1333,
+  offerYearlyINR: 7333,
+  offerMonthlyINR: 733,
 }
-export const EDU_PACK_SAVING_INR = EDU_PACK.monthlyINR * 12 - EDU_PACK.yearlyINR
-export const EDU_PACK_SAVING_PCT = Math.floor((EDU_PACK_SAVING_INR / (EDU_PACK.monthlyINR * 12)) * 100)
+const pctOff = (regular: number, offer: number) => Math.floor(((regular - offer) / regular) * 100)
+export const EDU_OFFER_YEARLY_SAVING_INR = EDU_PACK.yearlyINR - EDU_PACK.offerYearlyINR
+export const EDU_OFFER_YEARLY_PCT = pctOff(EDU_PACK.yearlyINR, EDU_PACK.offerYearlyINR)
+export const EDU_OFFER_MONTHLY_PCT = pctOff(EDU_PACK.monthlyINR, EDU_PACK.offerMonthlyINR)
 
 // Human-readable "last updated" dates for the policy pages. Update the one
 // for a page whenever its wording changes.

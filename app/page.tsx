@@ -5,7 +5,7 @@ import { BhuskuMark } from '@/components/Logo'
 import { HeroNet } from '@/components/HeroNet'
 import { HeroSlides } from '@/components/HeroSlides'
 import { Reveal } from '@/components/Reveal'
-import { BRAND, PRODUCTS, BUSINESS, SCHEDU_URL, EDU_PACK, EDU_PACK_SAVING_INR, EDU_PACK_SAVING_PCT, type Product } from '@/lib/site'
+import { BRAND, PRODUCTS, BUSINESS, SCHEDU_URL, EDU_PACK, EDU_OFFER_YEARLY_SAVING_INR, EDU_OFFER_YEARLY_PCT, EDU_OFFER_MONTHLY_PCT, type Product } from '@/lib/site'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -125,7 +125,7 @@ export default function Home() {
             <div className="mx-auto grid max-w-[1180px] items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
               <div className="max-w-[640px]">
                 <span className="inline-block rounded-full bg-[#13111E] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
-                  New · ed<span className="text-[#B3A9FF]">U</span> pack
+                  Inaugural offer · ed<span className="text-[#B3A9FF]">U</span> pack
                 </span>
                 <h2 className="mt-6 text-[clamp(36px,5.4vw,62px)] font-extrabold leading-[1.04] tracking-[-1.6px] text-[#13111E]">
                   Every bhusku app. <span className="text-[#7C6FE0]">One pack.</span>
@@ -134,14 +134,16 @@ export default function Home() {
                   schedU, formU, revU and execU for your whole institution on one subscription. Every new app joins the pack as it launches, at no extra cost.
                 </p>
                 <div className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-2">
-                  <span className="text-[40px] font-black leading-none tracking-[-1px] text-[#13111E]">{inr(EDU_PACK.yearlyINR)}</span>
+                  <span className="text-[40px] font-black leading-none tracking-[-1px] text-[#13111E]">{inr(EDU_PACK.offerYearlyINR)}</span>
                   <span className="text-[15px] text-[#4B5275]">/year</span>
-                  <s className="text-[15px] text-[#9A95BC]">{inr(EDU_PACK.monthlyINR * 12)}</s>
+                  <s className="text-[15px] text-[#9A95BC]">{inr(EDU_PACK.yearlyINR)}</s>
                   <span className="rounded-full bg-[#D4920E] px-3 py-1 text-[12px] font-bold uppercase tracking-wide text-[#13111E]">
-                    Save {EDU_PACK_SAVING_PCT}%
+                    Save {EDU_OFFER_YEARLY_PCT}%
                   </span>
                 </div>
-                <div className="mt-2 text-[13.5px] text-[#6B6785]">or {inr(EDU_PACK.monthlyINR)}/month</div>
+                <div className="mt-2 text-[13.5px] text-[#6B6785]">
+                  or {inr(EDU_PACK.offerMonthlyINR)}/month <s className="text-[#9A95BC]">{inr(EDU_PACK.monthlyINR)}</s>
+                </div>
                 <div className="mt-9 flex flex-wrap items-center gap-3">
                   <a href="#edu-pack" className="no-underline">
                     <button className="rounded-[10px] bg-[#13111E] px-6 py-[13px] text-[14px] font-bold text-white">
@@ -161,7 +163,7 @@ export default function Home() {
                   <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#7C6FE0]/40 blur-3xl" />
                   <div className="relative flex items-center justify-between">
                     <span className="text-[24px] font-black tracking-[-0.5px] text-white">ed<span className="text-[#B3A9FF]">U</span> pack</span>
-                    <span className="rounded-full bg-[#D4920E] px-2.5 py-0.5 text-[11px] font-bold text-[#13111E]">−{EDU_PACK_SAVING_PCT}%</span>
+                    <span className="rounded-full bg-[#D4920E] px-2.5 py-0.5 text-[11px] font-bold text-[#13111E]">−{EDU_OFFER_YEARLY_PCT}%</span>
                   </div>
                   <div className="relative mt-5 grid grid-cols-2 gap-3">
                     {PRODUCTS.map(p => (
@@ -255,7 +257,7 @@ export default function Home() {
                       ed<span className="text-[#B3A9FF]">U</span> pack
                     </span>
                     <span className="rounded-full bg-[#D4920E] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#13111E]">
-                      Save {EDU_PACK_SAVING_PCT}% yearly
+                      Inaugural offer · Save {EDU_OFFER_YEARLY_PCT}%
                     </span>
                   </div>
                   <p className="mt-3 max-w-[460px] text-[15px] leading-[1.75] text-[#C4C0E8]">
@@ -283,23 +285,24 @@ export default function Home() {
 
                 <div className="rounded-[18px] border border-white/10 bg-white/[0.06] p-6 sm:p-7">
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">Yearly</span>
+                    <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">Yearly · inaugural</span>
                     <span className="rounded-full bg-[#16A34A]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#6EE7A0]">
-                      Save {inr(EDU_PACK_SAVING_INR)}
+                      Save {inr(EDU_OFFER_YEARLY_SAVING_INR)}
                     </span>
                   </div>
                   <div className="mt-3 flex items-baseline gap-3">
-                    <span className="text-[42px] font-black leading-none tracking-[-1px]">{inr(EDU_PACK.yearlyINR)}</span>
+                    <span className="text-[42px] font-black leading-none tracking-[-1px]">{inr(EDU_PACK.offerYearlyINR)}</span>
                     <span className="text-[14px] text-[#C4C0E8]">/year</span>
                   </div>
                   <div className="mt-2 text-[13.5px] text-[#9A95BC]">
-                    <s>{inr(EDU_PACK.monthlyINR * 12)}</s> · {EDU_PACK_SAVING_PCT}% off
+                    <s>{inr(EDU_PACK.yearlyINR)}</s> · {EDU_OFFER_YEARLY_PCT}% off
                   </div>
                   <div className="mt-5 border-t border-white/10 pt-5">
-                    <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">Monthly</span>
-                    <div className="mt-1.5 flex items-baseline gap-2">
-                      <span className="text-[24px] font-extrabold">{inr(EDU_PACK.monthlyINR)}</span>
+                    <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">Monthly · inaugural</span>
+                    <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+                      <span className="text-[24px] font-extrabold">{inr(EDU_PACK.offerMonthlyINR)}</span>
                       <span className="text-[13.5px] text-[#C4C0E8]">/month</span>
+                      <span className="text-[13.5px] text-[#9A95BC]"><s>{inr(EDU_PACK.monthlyINR)}</s> · {EDU_OFFER_MONTHLY_PCT}% off</span>
                     </div>
                   </div>
                   <Link href="/contact" className="mt-6 block no-underline">
@@ -307,7 +310,7 @@ export default function Home() {
                       Get the edU pack
                     </button>
                   </Link>
-                  <p className="mt-3 text-center text-[12px] text-[#9A95BC]">Billed in INR via Razorpay. New apps join the pack as they launch, at no extra cost.</p>
+                  <p className="mt-3 text-center text-[12px] text-[#9A95BC]">Regular price {inr(EDU_PACK.yearlyINR)}/year or {inr(EDU_PACK.monthlyINR)}/month. Billed in INR via Razorpay. New apps join the pack as they launch, at no extra cost.</p>
                 </div>
               </div>
             </div>
