@@ -37,7 +37,7 @@ const CONSOLES = [
   { name: 'schedU', href: 'https://app.schedu.bhusku.com/owner' },
   { name: 'formU', href: 'https://formu.bhusku.com/owner' },
   { name: 'revU', href: 'https://app.revu.bhusku.com/owner' },
-  { name: 'execU', href: 'https://app.execu.bhusku.com/', note: 'Owner tab' },
+  { name: 'execU', href: 'https://app.execu.bhusku.com/' },
 ]
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
@@ -71,32 +71,30 @@ export function OwnerPanel() {
       <div className="rounded-[20px] bg-[#13111E] p-7 text-white sm:p-8">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-[24px] font-black tracking-[-0.5px]">bhusku owner</span>
-          <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">Every feature</span>
+          <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">Full access</span>
         </div>
-        <p className="mt-3 text-[14.5px] leading-[1.7] text-[#C4C0E8]">Every app opens with every feature for you. Each app&apos;s own owner console:</p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#9A95BC]">Owner consoles</p>
+        <div className="mt-2 flex flex-wrap gap-2">
           {CONSOLES.map(c => (
             <a key={c.name} href={c.href} className="rounded-full bg-white/10 px-4 py-2 text-[13.5px] font-semibold text-white no-underline hover:bg-white/20">
-              {c.name} owner console{c.note ? ` (${c.note})` : ''}
+              {c.name}
             </a>
           ))}
         </div>
       </div>
 
       {error && <p className="mt-6 rounded-[12px] bg-[#FDECEC] p-4 text-[13.5px] text-[#B4232C]">{error}</p>}
-      {!data && !error && <p className="mt-6 text-[13.5px] text-[#9A95BC]">Loading the figures...</p>}
+      {!data && !error && <p className="mt-6 text-[13.5px] text-[#9A95BC]">Loading...</p>}
 
       {data && (
         <>
           <h2 className="mt-10 text-[18px] font-extrabold text-[#13111E]">edU pack</h2>
-          <p className="mt-1 text-[13px] text-[#6B6785]">
-            Inaugural offer {data.offerOpen ? 'open' : 'closed'}. Monthly value counts paying packs, yearly ones as a twelfth.
-          </p>
+          <p className="mt-1 text-[13px] text-[#6B6785]">Inaugural offer: {data.offerOpen ? 'open' : 'closed'}</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Figure label="Active packs" value={data.figures.activePacks} hint={`${data.figures.institutionPacks} institution, ${data.figures.personalPacks} personal`} />
             <Figure label="Monthly value" value={inr(data.figures.monthlyINR)} />
-            <Figure label="Free trials" value={data.figures.trialsRunning} hint={`running; ${data.figures.trialsEnded} ended`} />
-            <Figure label="Institution members" value={data.figures.members} hint={`${data.figures.checkoutsOpen} checkouts left unpaid (30 days)`} />
+            <Figure label="Free trials" value={data.figures.trialsRunning} hint={`Running, ${data.figures.trialsEnded} ended`} />
+            <Figure label="Institution members" value={data.figures.members} hint={`${data.figures.checkoutsOpen} unpaid checkouts (30 days)`} />
           </div>
 
           <h2 className="mt-10 text-[18px] font-extrabold text-[#13111E]">Packs</h2>
@@ -121,7 +119,7 @@ export function OwnerPanel() {
                 )}
                 {data.packs.map((p, i) => (
                   <tr key={i} className="border-t border-[#F3F0FF]">
-                    <td className="px-4 py-3 text-[#13111E]">{p.email || 'not in schedU yet'}</td>
+                    <td className="px-4 py-3 text-[#13111E]">{p.email || '-'}</td>
                     <td className="px-4 py-3">{p.kind === 'institution' ? p.institution || 'Institution' : 'Personal'}</td>
                     <td className="px-4 py-3">{planLabel(p)}</td>
                     <td className="px-4 py-3">
@@ -155,7 +153,7 @@ export function OwnerPanel() {
                 )}
                 {data.trials.map((t, i) => (
                   <tr key={i} className="border-t border-[#F3F0FF]">
-                    <td className="px-4 py-3 text-[#13111E]">{t.email || 'not in schedU yet'}</td>
+                    <td className="px-4 py-3 text-[#13111E]">{t.email || '-'}</td>
                     <td className="px-4 py-3">{day(t.startedAt)}</td>
                     <td className="px-4 py-3">{day(t.endsAt)}</td>
                     <td className="px-4 py-3">{t.paid ? 'Bought the pack' : new Date(t.endsAt) > new Date() ? 'Running' : 'Free plan'}</td>
