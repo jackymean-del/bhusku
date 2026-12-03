@@ -1,0 +1,293 @@
+'use client'
+
+/**
+ * The edU pack on the account page: buy it (Razorpay, opened here with the
+ * bhusku name), see it, or cancel it. Prices come from the backend
+ * (/api/edu/config), which also decides whether the inaugural offer is still
+ * open; the site's own numbers are only shown until that answers.
+ */
+import { useCallback, useEffect, useState } from 'react'
+import { useAuth, useUser } from '@clerk/react'
+import { EDU_PACK, EDU_OFFER_ENDS_LABEL } from '@/lib/site'
+
+type Config = {
+  enabled: boolean
+  keyId: string
+  offerOpen: boolean
+  offerEnds: string
+  yearly: { amount: number; regular: number }
+  monthly: { amount: number; regular: number }
+}
+
+type Status = {
+  active: boolean
+  kind?: 'personal' | 'institution'
+  institution?: string
+  interval?: 'yearly' | 'monthly'
+  status?: string
+  offer?: boolean
+  currentPeriodEnd?: string
+  accessUntil?: string
+}
+
+type RazorpayOptions = Record<string, unknown>
+declare global {
+  interface Window {
+    Razorpay?: new (o: RazorpayOptions) => { open: () => void; on: (e: string, f: (r: unknown) => void) => void }
+  }
+}
+
+const FALLBACK: Config = {
+  enabled: false,
+  keyId: '',
+  offerOpen: true,
+  offerEnds: EDU_PACK.offerEnds,
+  yearly: { amount: EDU_PACK.offerYearlyINR, regular: EDU_PACK.yearlyINR },
+  monthly: { amount: EDU_PACK.offerMonthlyINR, regular: EDU_PACK.monthlyINR },
+}
+
+const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
+const pct = (regular: number, amount: number) => Math.floor(((regular - amount) / regular) * 100)
+const date = (iso?: string) =>
+  iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }) : ''
+
+function loadCheckout(): Promise<boolean> {
+  if (window.Razorpay) return Promise.resolve(true)
+  return new Promise(resolve => {
+    const s = document.createElement('script')
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    s.onload = () => resolve(true)
+    s.onerror = () => resolve(false)
+    document.body.appendChild(s)
+  })
+}
+
+export function EduPlan() {
+  const { getToken } = useAuth()
+  const { user } = useUser()
+  const [config, setConfig] = useState<Config>(FALLBACK)
+  const [status, setStatus] = useState<Status | null>(null)
+  const [interval, setInterval_] = useState<'yearly' | 'monthly'>('yearly')
+  const [kind, setKind] = useState<'personal' | 'institution'>('institution')
+  const [institution, setInstitution] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
+  const api = useCallback(
+    async (path: string, init?: RequestInit) => {
+      const token = await getToken()
+      const res = await fetch(`/api/v1${path}`, {
+        ...init,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(body?.error || body?.message || 'Something went wrong. Please try again.')
+      return body
+    },
+    [getToken],
+  )
+
+  const refresh = useCallback(async () => {
+    try {
+      setStatus(await api('/edu/status'))
+    } catch {
+      setStatus({ active: false })
+    }
+  }, [api])
+
+  useEffect(() => {
+    fetch('/api/edu/config')
+      .then(r => (r.ok ? r.json() : null))
+      .then(c => c && setConfig(c))
+      .catch(() => {})
+    refresh()
+  }, [refresh])
+
+  // After paying, Razorpay tells the backend by webhook; wait for it.
+  const waitForActive = async () => {
+    for (let i = 0; i < 20; i++) {
+      await new Promise(r => setTimeout(r, 2000))
+      const s: Status = await api('/edu/status').catch(() => ({ active: false }))
+      if (s.active) {
+        setStatus(s)
+        setMessage('')
+        return
+      }
+    }
+    setMessage('Payment received. Your edU pack will show here within a few minutes; refresh the page if it does not.')
+  }
+
+  const buy = async () => {
+    setMessage('')
+    if (kind === 'institution' && !institution.trim()) {
+      setMessage('Please give the institution’s name.')
+      return
+    }
+    setBusy(true)
+    try {
+      const [ok, sub] = await Promise.all([
+        loadCheckout(),
+        api('/edu/subscribe', { method: 'POST', body: JSON.stringify({ interval, kind, institution: institution.trim() }) }),
+      ])
+      if (!ok || !window.Razorpay) throw new Error('Razorpay could not load. Please check your connection and try again.')
+      const label = `edU pack - ${interval === 'yearly' ? 'Yearly' : 'Monthly'}${sub.offer ? ' (inaugural offer)' : ''}`
+      const rzp = new window.Razorpay({
+        key: sub.keyId,
+        subscription_id: sub.subscriptionId,
+        name: 'bhusku',
+        description: label,
+        prefill: { name: user?.fullName || '', email: user?.primaryEmailAddress?.emailAddress || '' },
+        notes: { institution: institution.trim() },
+        theme: { color: '#7C6FE0' },
+        handler: () => {
+          setMessage('Payment received. Switching on your edU pack...')
+          waitForActive()
+        },
+        modal: { ondismiss: () => setBusy(false) },
+      })
+      rzp.on('payment.failed', () => setMessage('The payment did not go through. You have not been charged; please try again.'))
+      rzp.open()
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Something went wrong. Please try again.')
+      setBusy(false)
+    }
+  }
+
+  const cancel = async () => {
+    if (!window.confirm('Cancel the edU pack? It stays until the end of this billing period, and for 7 days after it.')) return
+    setBusy(true)
+    try {
+      const r = await api('/edu/cancel', { method: 'POST' })
+      setMessage(r.message || 'Cancelled.')
+      await refresh()
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Could not cancel. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const shell = 'mt-8 rounded-[20px] bg-[#13111E] p-7 text-white sm:p-8'
+  const eduWord = (
+    <>
+      ed<span className="text-[#B3A9FF]">U</span> pack
+    </>
+  )
+
+  if (status === null) {
+    return <div className={`${shell} text-[14px] text-[#C4C0E8]`}>Loading your plan...</div>
+  }
+
+  if (status.active) {
+    const cancelled = status.status === 'cancelled' || status.status === 'completed'
+    return (
+      <div className={shell}>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-[24px] font-black tracking-[-0.5px]">{eduWord}</span>
+          <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">Active</span>
+          {status.offer && <span className="rounded-full bg-[#D4920E] px-2.5 py-0.5 text-[11px] font-bold text-[#13111E]">Inaugural price</span>}
+        </div>
+        <p className="mt-3 text-[14.5px] leading-[1.7] text-[#C4C0E8]">
+          {status.kind === 'institution' && status.institution ? <>For <strong className="text-white">{status.institution}</strong>. </> : 'Personal pack. '}
+          Billed {status.interval === 'monthly' ? 'monthly' : 'yearly'}.{' '}
+          {cancelled
+            ? `Cancelled: every app stays unlocked until ${date(status.accessUntil)}.`
+            : status.currentPeriodEnd
+              ? `Renews on ${date(status.currentPeriodEnd)}.`
+              : ''}
+        </p>
+        {message && <p className="mt-3 text-[13.5px] text-[#E8B54A]">{message}</p>}
+        {!cancelled && (
+          <button type="button" onClick={cancel} disabled={busy} className="mt-5 text-[13px] font-semibold text-[#9A95BC] hover:text-white disabled:opacity-50">
+            Cancel the edU pack
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  const plans = (['yearly', 'monthly'] as const).map(iv => {
+    const p = config[iv]
+    const offer = config.offerOpen && p.amount < p.regular
+    return { iv, amount: p.amount, regular: p.regular, offer, off: offer ? pct(p.regular, p.amount) : 0 }
+  })
+  const chosen = plans.find(p => p.iv === interval)!
+
+  return (
+    <div className={shell}>
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-[24px] font-black tracking-[-0.5px]">Get the {eduWord}</span>
+        {config.offerOpen && (
+          <span className="rounded-full bg-[#D4920E] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#13111E]">
+            Inaugural offer until {EDU_OFFER_ENDS_LABEL}
+          </span>
+        )}
+      </div>
+      <p className="mt-2 max-w-[620px] text-[14px] leading-[1.7] text-[#C4C0E8]">
+        Every bhusku app on one subscription, and each new app as it launches at no extra cost.
+      </p>
+
+      <div className="mt-6 flex gap-2 rounded-[12px] bg-white/[0.06] p-1 sm:w-max">
+        {(['institution', 'personal'] as const).map(k => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setKind(k)}
+            className={`flex-1 rounded-[9px] px-4 py-2 text-[13px] font-bold sm:flex-none ${kind === k ? 'bg-white text-[#13111E]' : 'text-[#C4C0E8] hover:text-white'}`}
+          >
+            {k === 'institution' ? 'For an institution' : 'For myself'}
+          </button>
+        ))}
+      </div>
+      {kind === 'institution' && (
+        <input
+          value={institution}
+          onChange={e => setInstitution(e.target.value)}
+          maxLength={120}
+          placeholder="Institution name"
+          className="mt-4 w-full max-w-[420px] rounded-[10px] border border-white/15 bg-white/[0.06] px-4 py-3 text-[14px] text-white placeholder:text-[#9A95BC] focus:border-[#B3A9FF] focus:outline-none"
+        />
+      )}
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        {plans.map(p => (
+          <button
+            key={p.iv}
+            type="button"
+            onClick={() => setInterval_(p.iv)}
+            className={`rounded-[16px] border p-5 text-left transition-colors ${interval === p.iv ? 'border-[#B3A9FF] bg-white/[0.09]' : 'border-white/10 hover:border-white/25'}`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">{p.iv === 'yearly' ? 'Yearly' : 'Monthly'}</span>
+              {p.offer && <span className="rounded-full bg-[#16A34A]/20 px-2 py-0.5 text-[11px] font-bold text-[#6EE7A0]">{p.off}% off</span>}
+            </div>
+            <div className="mt-2 flex flex-wrap items-baseline gap-2">
+              <span className="text-[28px] font-black tracking-[-0.6px]">{inr(p.amount)}</span>
+              <span className="text-[13px] text-[#C4C0E8]">/{p.iv === 'yearly' ? 'year' : 'month'}</span>
+              {p.offer && <s className="text-[13px] text-[#9A95BC]">{inr(p.regular)}</s>}
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {message && <p className="mt-4 text-[13.5px] text-[#E8B54A]">{message}</p>}
+
+      {config.enabled ? (
+        <button
+          type="button"
+          onClick={buy}
+          disabled={busy}
+          className="mt-6 w-full rounded-[10px] bg-white px-6 py-[13px] text-[14px] font-bold text-[#13111E] disabled:opacity-60 sm:w-auto"
+        >
+          {busy ? 'Opening Razorpay...' : `Pay ${inr(chosen.amount)} with Razorpay`}
+        </button>
+      ) : (
+        <p className="mt-6 text-[13.5px] font-semibold text-[#E8B54A]">Payments open very soon. Write to hello@bhusku.com to be told first.</p>
+      )}
+      <p className="mt-3 text-[12px] leading-[1.6] text-[#9A95BC]">
+        Renews automatically at this price until you cancel. UPI, cards and netbanking via Razorpay. Payments are non-refundable; see our{' '}
+        <a href="/refunds" className="text-[#B3A9FF] no-underline">Refund Policy</a>.
+      </p>
+    </div>
+  )
+}

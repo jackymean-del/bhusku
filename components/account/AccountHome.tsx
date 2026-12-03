@@ -5,13 +5,11 @@
  * settings. Apps share this account's session, so "Open" lands signed in.
  */
 import { useState } from 'react'
-import Link from 'next/link'
 import { useAuth, useClerk, useUser, UserProfile, RedirectToSignIn } from '@clerk/react'
 import { AccountProvider } from './AccountProvider'
 import { BhuskuMark } from '@/components/Logo'
-import { PRODUCTS, EDU_PACK, EDU_OFFER_YEARLY_PCT, EDU_OFFER_ENDS_LABEL } from '@/lib/site'
-
-const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
+import { PRODUCTS } from '@/lib/site'
+import { EduPlan } from './EduPlan'
 
 function Home() {
   const { isLoaded, isSignedIn } = useAuth()
@@ -79,19 +77,7 @@ function Home() {
             ))}
           </div>
 
-          <div className="mt-8 flex flex-col gap-5 rounded-[20px] bg-[#13111E] p-7 text-white sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B3A9FF]">Your plan</p>
-              <p className="mt-1.5 text-[18px] font-bold">Free plans in each app</p>
-              <p className="mt-1 max-w-[520px] text-[13.5px] leading-[1.7] text-[#C4C0E8]">
-                The ed<span className="text-[#B3A9FF]">U</span> pack unlocks every app on one subscription: {inr(EDU_PACK.offerYearlyINR)}/year
-                (inaugural offer, {EDU_OFFER_YEARLY_PCT}% off, until {EDU_OFFER_ENDS_LABEL}) or {inr(EDU_PACK.offerMonthlyINR)}/month.
-              </p>
-            </div>
-            <Link href="/#edu-pack" className="shrink-0 no-underline">
-              <button className="rounded-[10px] bg-white px-5 py-3 text-[14px] font-bold text-[#13111E]">See the edU pack</button>
-            </Link>
-          </div>
+          <EduPlan />
         </>
       ) : (
         <div className="mt-10 flex justify-center">

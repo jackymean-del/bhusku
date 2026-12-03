@@ -306,7 +306,7 @@ export default function Home() {
                       <span className="text-[13.5px] text-[#9A95BC]"><s>{inr(EDU_PACK.monthlyINR)}</s> · {EDU_OFFER_MONTHLY_PCT}% off</span>
                     </div>
                   </div>
-                  <Link href="/contact" className="mt-6 block no-underline">
+                  <Link href="/account" className="mt-6 block no-underline">
                     <button className="w-full rounded-[10px] bg-white px-6 py-[13px] text-[14px] font-bold text-[#13111E]">
                       Get the edU pack
                     </button>
