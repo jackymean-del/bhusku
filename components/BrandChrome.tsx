@@ -7,6 +7,7 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { BhuskuMark } from '@/components/Logo'
+import { NavAccountLink } from '@/components/NavAccountLink'
 import { BRAND, PRODUCTS } from '@/lib/site'
 
 const NAV = [
@@ -51,9 +52,7 @@ export function BrandChrome({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </div>
-        <Link href="/sign-in" className="mr-4 whitespace-nowrap text-sm font-semibold text-[#4B5275] no-underline transition-colors hover:text-[#7C6FE0]">
-          Sign in
-        </Link>
+        <NavAccountLink className="mr-4 whitespace-nowrap text-sm font-semibold text-[#4B5275] no-underline transition-colors hover:text-[#7C6FE0]" />
         <Link href="/#edu-pack" className="no-underline">
           <button className="rounded-[7px] bg-[#13111E] px-[18px] py-2 text-[13px] font-semibold text-white">
             edU pack
