@@ -51,6 +51,8 @@ export type Product = {
   blurb: string
   features: string[]
   href?: string
+  // Where a signed-in bhusku account opens the app itself.
+  appHref?: string
 }
 
 export const PRODUCTS: Product[] = [
@@ -63,6 +65,7 @@ export const PRODUCTS: Product[] = [
       'A real timetable isn’t a guess. schedU is the lived experience of building real schedules - the rules, the edge cases, the fairness - planned, turned into transparent logic, and implemented so you can see exactly why every decision was made. Predictable, explainable, and yours to override.',
     features: ['Clash-free timetables', 'Cover & substitutions', 'Live view of the day', 'Syllabus tracking'],
     href: SCHEDU_URL,
+    appHref: 'https://app.schedu.bhusku.com/login',
   },
   {
     name: 'formU',
@@ -73,6 +76,7 @@ export const PRODUCTS: Product[] = [
       'Build forms for admissions, requests and feedback, collect what you need, send each submission through the right approvals and manage every response in one place.',
     features: ['Form builder', 'Approval workflows', 'Every submission in one place'],
     href: FORMU_URL,
+    appHref: 'https://formu.bhusku.com/sign-in',
   },
   {
     name: 'revU',
@@ -83,6 +87,7 @@ export const PRODUCTS: Product[] = [
       'revU records every mark exactly, keeps absent and exempt apart from zero, and turns them into results and progress reports families understand - in each institution’s own words.',
     features: ['Exact marks', 'Absent & exempt kept apart', 'Progress reports'],
     href: REVU_URL,
+    appHref: 'https://app.revu.bhusku.com/sign-in',
   },
   {
     name: 'execU',
@@ -93,6 +98,7 @@ export const PRODUCTS: Product[] = [
       'Plan the day, update progress, flag what is blocked and carry unfinished work forward, while the whole team sees where everything stands.',
     features: ['Plan the day', 'Flag blockers', 'Carry work forward'],
     href: EXECU_URL,
+    appHref: 'https://app.execu.bhusku.com/sign-in',
   },
   {
     name: 'docU',
@@ -129,3 +135,9 @@ export const POLICY_UPDATED = {
   refunds: '16 November 2026',
   delivery: '16 November 2026',
 }
+
+// One bhusku account (Clerk, clerk.bhusku.com) signs in to every app. The key
+// is public; NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY overrides it for local work,
+// since the production key only runs on bhusku.com and its subdomains.
+export const CLERK_PUBLISHABLE_KEY =
+  process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_live_Y2xlcmsuYmh1c2t1LmNvbSQ'

@@ -51,6 +51,9 @@ export function BrandChrome({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </div>
+        <Link href="/sign-in" className="mr-4 whitespace-nowrap text-sm font-semibold text-[#4B5275] no-underline transition-colors hover:text-[#7C6FE0]">
+          Sign in
+        </Link>
         <Link href="/#edu-pack" className="no-underline">
           <button className="rounded-[7px] bg-[#13111E] px-[18px] py-2 text-[13px] font-semibold text-white">
             edU pack
