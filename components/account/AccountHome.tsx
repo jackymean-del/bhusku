@@ -54,7 +54,6 @@ function Home() {
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9A95BC]">Your bhusku account</p>
           <h1 className="mt-2 text-[clamp(26px,3.5vw,34px)] font-extrabold tracking-[-0.7px] text-[#13111E]">Hello, {first}</h1>
-          <p className="mt-1 text-[14px] text-[#4B5275]">{user?.primaryEmailAddress?.emailAddress}</p>
         </div>
         <div className="flex gap-2 rounded-[12px] border border-[#EFEBFF] bg-white p-1">
           {(team ? (['apps', 'owner', 'settings'] as const) : (['apps', 'settings'] as const)).map(t => (
