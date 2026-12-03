@@ -7,7 +7,6 @@
  */
 import Link from 'next/link'
 import { SignIn, SignUp, useAuth } from '@clerk/react'
-import { AccountProvider } from './AccountProvider'
 import { BhuskuMark } from '@/components/Logo'
 import { PRODUCTS } from '@/lib/site'
 
@@ -62,7 +61,6 @@ function Form({ mode }: { mode: 'in' | 'up' }) {
 
 export function AuthScreen({ mode }: { mode: 'in' | 'up' }) {
   return (
-    <AccountProvider>
       <div className="grid min-h-screen bg-[#FAF9F5] lg:grid-cols-2">
         <div className="flex flex-col px-6 py-8 sm:px-12">
           <Link href="/" className="flex items-center gap-2.5 no-underline">
@@ -85,6 +83,5 @@ export function AuthScreen({ mode }: { mode: 'in' | 'up' }) {
         </div>
         <AppsPanel />
       </div>
-    </AccountProvider>
   )
 }

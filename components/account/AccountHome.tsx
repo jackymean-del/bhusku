@@ -4,9 +4,9 @@
  * The signed-in bhusku home: every app in one place, the plan, and account
  * settings. Apps share this account's session, so "Open" lands signed in.
  */
-import { useState } from 'react'
-import { useAuth, useClerk, useUser, UserProfile, RedirectToSignIn } from '@clerk/react'
-import { AccountProvider } from './AccountProvider'
+import { Component, useState, type ReactNode } from 'react'
+import Link from 'next/link'
+import { useAuth, useClerk, useUser, UserProfile } from '@clerk/react'
 import { BhuskuMark } from '@/components/Logo'
 import { PRODUCTS } from '@/lib/site'
 import { EduPlan } from './EduPlan'
@@ -25,7 +25,18 @@ function Home() {
       </div>
     )
   }
-  if (!isSignedIn) return <RedirectToSignIn />
+  if (!isSignedIn) {
+    return (
+      <div className="mx-auto max-w-[460px] px-6 py-24 text-center">
+        <BhuskuMark size={44} />
+        <h1 className="mt-5 text-[24px] font-extrabold tracking-[-0.5px] text-[#13111E]">Sign in to see your apps</h1>
+        <p className="mt-2 text-[14px] text-[#4B5275]">One bhusku account opens schedU, formU, revU, execU and your edU pack.</p>
+        <Link href="/sign-in" className="mt-6 inline-block rounded-[10px] bg-[#13111E] px-6 py-3 text-[14px] font-bold text-white no-underline">
+          Sign in
+        </Link>
+      </div>
+    )
+  }
 
   const first = user?.firstName || user?.primaryEmailAddress?.emailAddress?.split('@')[0] || 'there'
 
@@ -94,10 +105,28 @@ function Home() {
   )
 }
 
+// If anything on the page fails, say so instead of leaving it blank.
+class Boundary extends Component<{ children: ReactNode }, { error: string }> {
+  state = { error: '' }
+  static getDerivedStateFromError(e: unknown) {
+    return { error: e instanceof Error ? e.message : String(e) }
+  }
+  render() {
+    if (!this.state.error) return this.props.children
+    return (
+      <div className="mx-auto max-w-[520px] px-6 py-24 text-center">
+        <h1 className="text-[22px] font-extrabold text-[#13111E]">This page did not load properly</h1>
+        <p className="mt-2 text-[14px] text-[#4B5275]">Please refresh. If it keeps happening, write to hello@bhusku.com with this note:</p>
+        <code className="mt-4 block rounded-[10px] bg-white p-3 text-[12px] text-[#9A4B4B]">{this.state.error}</code>
+      </div>
+    )
+  }
+}
+
 export function AccountHome() {
   return (
-    <AccountProvider>
+    <Boundary>
       <Home />
-    </AccountProvider>
+    </Boundary>
   )
 }

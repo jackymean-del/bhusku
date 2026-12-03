@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, DM_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_URL, BRAND } from "@/lib/site";
+import { AccountProvider } from "@/components/account/AccountProvider";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -34,7 +35,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${jakarta.variable} ${dmMono.variable}`}>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <AccountProvider>{children}</AccountProvider>
+      </body>
     </html>
   );
 }

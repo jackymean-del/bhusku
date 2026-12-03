@@ -1,0 +1,107 @@
+'use client'
+
+/**
+ * The right end of the nav, as the big app suites do it: an apps grid that
+ * opens every bhusku app, then either "Sign in" or the account's avatar
+ * (manage account, your apps and plan, sign out).
+ */
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { useAuth, UserButton } from '@clerk/react'
+import { BhuskuMark } from '@/components/Logo'
+import { PRODUCTS } from '@/lib/site'
+
+function AppsMenu() {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [open])
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-label="bhusku apps"
+        aria-expanded={open}
+        onClick={() => setOpen(o => !o)}
+        className={`grid h-10 w-10 place-items-center rounded-full transition-colors ${open ? 'bg-[#F1EEFF]' : 'hover:bg-[#F6F4FF]'}`}
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          {[3, 10, 17].flatMap(y => [3, 10, 17].map(x => <circle key={`${x}-${y}`} cx={x} cy={y} r="2" fill="#13111E" />))}
+        </svg>
+      </button>
+      {open && (
+        <div className="absolute right-0 top-12 w-[320px] rounded-[18px] border border-[#EFEBFF] bg-white p-4 shadow-[0_20px_60px_-20px_rgba(19,17,30,0.35)]">
+          <div className="grid grid-cols-3 gap-1">
+            {PRODUCTS.map(p => {
+              const tile = (
+                <>
+                  <BhuskuMark size={36} />
+                  <span className="mt-1.5 text-[13px] font-bold text-[#13111E]">
+                    {p.base}<span className="text-[#685DBC]">U</span>
+                  </span>
+                  {p.status === 'soon' && <span className="text-[9.5px] font-bold uppercase tracking-wide text-[#B7791F]">Soon</span>}
+                </>
+              )
+              return p.appHref ? (
+                <a key={p.name} href={p.appHref} className="flex flex-col items-center rounded-[12px] px-2 py-3 no-underline hover:bg-[#F6F4FF]">
+                  {tile}
+                </a>
+              ) : (
+                <div key={p.name} className="flex flex-col items-center rounded-[12px] px-2 py-3 opacity-60">
+                  {tile}
+                </div>
+              )
+            })}
+          </div>
+          <Link
+            href="/account"
+            onClick={() => setOpen(false)}
+            className="mt-3 block rounded-[10px] bg-[#FAF9F5] px-4 py-2.5 text-center text-[13px] font-bold text-[#13111E] no-underline hover:bg-[#F1EEFF]"
+          >
+            All apps and your plan
+          </Link>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function NavAccount() {
+  const { isLoaded, isSignedIn } = useAuth()
+  return (
+    <div className="flex items-center gap-2">
+      <AppsMenu />
+      {!isLoaded ? (
+        <span className="h-9 w-9 rounded-full bg-[#F1EEFF]" aria-hidden="true" />
+      ) : isSignedIn ? (
+        <UserButton appearance={{ elements: { avatarBox: { width: 36, height: 36 } } }}>
+          <UserButton.MenuItems>
+            <UserButton.Link
+              label="Your apps and plan"
+              href="/account"
+              labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>▦</span>}
+            />
+          </UserButton.MenuItems>
+        </UserButton>
+      ) : (
+        <Link
+          href="/sign-in"
+          className="whitespace-nowrap rounded-full border border-[#D9D3F5] px-4 py-2 text-[13px] font-bold text-[#13111E] no-underline transition-colors hover:border-[#7C6FE0] hover:text-[#7C6FE0]"
+        >
+          Sign in
+        </Link>
+      )}
+    </div>
+  )
+}
