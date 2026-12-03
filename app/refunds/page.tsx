@@ -13,7 +13,7 @@ export default function RefundsPage() {
     <PolicyShell
       updated="refunds"
       title="Cancellation & Refund Policy"
-      intro="This policy covers subscriptions, cancellations and payments for paid plans on bhusku products, including schedU Pro."
+      intro="This policy covers subscriptions, cancellations and payments for paid plans on bhusku products, including schedU Pro and the edU pack."
     >
       <Section heading="1. Who you pay">
         <p>
@@ -44,17 +44,26 @@ export default function RefundsPage() {
 
       <Section heading="4. Cancelling">
         <p>
-          You can cancel your subscription at any time from the Subscription page in the app. No reason or notice is needed, and
+          You can cancel your subscription at any time: schedU Pro from the Subscription page in the app, and the edU pack from{' '}
+          <a href="/account">bhusku.com/account</a>. No reason or notice is needed, and
           you are not charged again. You keep access to paid features until the end of your current billing period, and for{' '}
           {BUSINESS.graceDays} days after it.
         </p>
         <p>
-          After that, the account moves to the Free plan: paid features stop and nothing is deleted. Your timetables stay and can
-          still be viewed and exported. No partial refund is given for cancelling early.
+          After that, the account moves to the Free plan: paid features stop and nothing is deleted. Your timetables, forms, results and
+          other work stay and can still be viewed and exported. No partial refund is given for cancelling early.
         </p>
       </Section>
 
-      <Section heading="5. Billing errors">
+      <Section heading="5. The edU pack">
+        <p>
+          The edU pack is billed yearly or monthly through Razorpay and renews at the price you started on, including the inaugural
+          price, until you cancel. Apps added to the pack later cost nothing extra. Cancelling ends the whole pack, for its owner and
+          for every member an institution added; no part of a pack is refunded, whatever the number of apps or members used.
+        </p>
+      </Section>
+
+      <Section heading="6. Billing errors">
         <p>
           The only exception is a mistake in billing: a duplicate charge, a charge after you cancelled, or an amount different from
           the price shown at checkout. Email <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> with the payment date and
@@ -63,11 +72,11 @@ export default function RefundsPage() {
         </p>
       </Section>
 
-      <Section heading="6. Enterprise plans">
+      <Section heading="7. Enterprise plans">
         <p>Enterprise plans follow the payment terms in the institution&rsquo;s written agreement.</p>
       </Section>
 
-      <Section heading="7. Contact">
+      <Section heading="8. Contact">
         <p>
           Questions about billing? Email <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>.
         </p>

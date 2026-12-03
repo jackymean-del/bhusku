@@ -21,6 +21,7 @@ type Config = {
 
 type Status = {
   active: boolean
+  source?: 'owner' | 'member'
   kind?: 'personal' | 'institution'
   institution?: string
   interval?: 'yearly' | 'monthly'
@@ -178,6 +179,21 @@ export function EduPlan() {
     return <div className={`${shell} text-[14px] text-[#C4C0E8]`}>Loading your plan...</div>
   }
 
+  if (status.active && status.source === 'member') {
+    return (
+      <div className={shell}>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-[24px] font-black tracking-[-0.5px]">{eduWord}</span>
+          <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">Active</span>
+        </div>
+        <p className="mt-3 text-[14.5px] leading-[1.7] text-[#C4C0E8]">
+          Included through {status.institution ? <strong className="text-white">{status.institution}</strong> : 'your institution'}.
+          Every bhusku app is unlocked for you; your institution manages the pack.
+        </p>
+      </div>
+    )
+  }
+
   if (status.active) {
     const cancelled = status.status === 'cancelled' || status.status === 'completed'
     return (
@@ -202,6 +218,7 @@ export function EduPlan() {
             Cancel the edU pack
           </button>
         )}
+        {status.kind === 'institution' && <Members api={api} />}
       </div>
     )
   }
@@ -288,6 +305,103 @@ export function EduPlan() {
         Renews automatically at this price until you cancel. UPI, cards and netbanking via Razorpay. Payments are non-refundable; see our{' '}
         <a href="/refunds" className="text-[#B3A9FF] no-underline">Refund Policy</a>.
       </p>
+    </div>
+  )
+}
+
+type Api = (path: string, init?: RequestInit) => Promise<any> // eslint-disable-line @typescript-eslint/no-explicit-any
+
+/** The people an institution's pack covers, added by email. */
+function Members({ api }: { api: Api }) {
+  const [members, setMembers] = useState<{ email: string }[]>([])
+  const [max, setMax] = useState(0)
+  const [input, setInput] = useState('')
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    try {
+      const r = await api('/edu/members')
+      setMembers(r.members || [])
+      setMax(r.max || 0)
+    } catch {
+      /* shown as an empty list */
+    }
+  }, [api])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const add = async () => {
+    if (!input.trim()) return
+    setBusy(true)
+    setNote('')
+    try {
+      const r = await api('/edu/members', { method: 'POST', body: JSON.stringify({ emails: input }) })
+      const parts = []
+      if (r.added?.length) parts.push(`Added ${r.added.length}.`)
+      if (r.invalid?.length) parts.push(`Not email addresses: ${r.invalid.join(', ')}.`)
+      if (r.full?.length) parts.push(`The pack is full (${r.max} members): ${r.full.join(', ')} not added.`)
+      if (!parts.length) parts.push('Already on the pack.')
+      setNote(parts.join(' '))
+      setInput('')
+      await load()
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : 'Could not add. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const remove = async (email: string) => {
+    if (!window.confirm(`Remove ${email} from the edU pack?`)) return
+    await api('/edu/members/remove', { method: 'POST', body: JSON.stringify({ email }) }).catch(() => {})
+    await load()
+  }
+
+  return (
+    <div className="mt-7 border-t border-white/10 pt-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-[16px] font-bold">Members</h3>
+        <span className="text-[12px] text-[#9A95BC]">
+          {members.length}
+          {max ? ` of ${max}` : ''} added
+        </span>
+      </div>
+      <p className="mt-1 text-[13px] leading-[1.65] text-[#C4C0E8]">
+        Add your staff by email. When they sign in to any bhusku app with that email, every app is unlocked for them.
+      </p>
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <textarea
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          rows={2}
+          placeholder="teacher@school.org, another@school.org"
+          className="min-h-[46px] flex-1 rounded-[10px] border border-white/15 bg-white/[0.06] px-4 py-3 text-[14px] text-white placeholder:text-[#9A95BC] focus:border-[#B3A9FF] focus:outline-none"
+        />
+        <button
+          type="button"
+          onClick={add}
+          disabled={busy || !input.trim()}
+          className="rounded-[10px] bg-white px-5 py-3 text-[14px] font-bold text-[#13111E] disabled:opacity-50"
+        >
+          {busy ? 'Adding...' : 'Add'}
+        </button>
+      </div>
+      {note && <p className="mt-2 text-[13px] text-[#E8B54A]">{note}</p>}
+      {members.length > 0 && (
+        <ul className="mt-4 divide-y divide-white/10 rounded-[12px] border border-white/10">
+          {members.map(m => (
+            <li key={m.email} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13.5px]">
+              <span className="truncate">{m.email}</span>
+              <button type="button" onClick={() => remove(m.email)} className="shrink-0 text-[12.5px] font-semibold text-[#9A95BC] hover:text-white">
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

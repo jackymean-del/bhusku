@@ -133,9 +133,9 @@ export const EDU_OFFER_MONTHLY_PCT = pctOff(EDU_PACK.monthlyINR, EDU_PACK.offerM
 // Human-readable "last updated" dates for the policy pages. Update the one
 // for a page whenever its wording changes.
 export const POLICY_UPDATED = {
-  terms: '16 November 2026',
+  terms: '3 December 2026',
   privacy: '20 July 2026',
-  refunds: '16 November 2026',
+  refunds: '3 December 2026',
   delivery: '16 November 2026',
 }
 
