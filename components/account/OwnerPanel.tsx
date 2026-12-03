@@ -173,7 +173,7 @@ function AddPack({ api, onDone }: { api: Api; onDone: () => void }) {
   return (
     <div className="mt-3 rounded-[16px] border border-[#E8E4FF] bg-white p-5">
       <p className="text-[15px] font-bold text-[#13111E]">New subscription</p>
-      <p className="mt-1 text-[13px] text-[#6B6785]">Complimentary access, without payment.</p>
+      <p className="mt-1 text-[13px] text-[#6B6785]">Complimentary access, without payment. A welcome email is sent to the administrator.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Field label="Type">
           <select value={kind} onChange={e => setKind(e.target.value as 'institution' | 'personal')} className={input}>
@@ -258,6 +258,7 @@ function Members({ api, id, max }: { api: Api; id: string; max: number }) {
       <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#9A95BC]">
         Users ({members.length} of {max})
       </p>
+      <p className="mt-1 text-[12.5px] text-[#9A95BC]">Each new user receives a welcome email.</p>
       {members.length > 0 && (
         <ul className="mt-2 divide-y divide-[#F3F0FF] rounded-[10px] border border-[#EFEBFF]">
           {members.map(m => (
