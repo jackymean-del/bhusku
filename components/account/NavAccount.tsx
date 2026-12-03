@@ -10,9 +10,11 @@ import Link from 'next/link'
 import { useAuth, UserButton } from '@clerk/react'
 import { BhuskuMark } from '@/components/Logo'
 import { PRODUCTS } from '@/lib/site'
+import { useEdu } from './EduGate'
 
 function AppsMenu() {
   const [open, setOpen] = useState(false)
+  const { openApp } = useEdu()
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
@@ -54,7 +56,16 @@ function AppsMenu() {
                 </>
               )
               return p.appHref ? (
-                <a key={p.name} href={p.appHref} className="flex flex-col items-center rounded-[12px] px-2 py-3 no-underline hover:bg-[#F6F4FF]">
+                <a
+                  key={p.name}
+                  href={p.appHref}
+                  onClick={e => {
+                    e.preventDefault()
+                    setOpen(false)
+                    openApp(p.appHref!, p.name)
+                  }}
+                  className="flex flex-col items-center rounded-[12px] px-2 py-3 no-underline hover:bg-[#F6F4FF]"
+                >
                   {tile}
                 </a>
               ) : (

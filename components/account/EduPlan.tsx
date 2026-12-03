@@ -7,7 +7,8 @@
  * open; the site's own numbers are only shown until that answers.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { useAuth, useUser } from '@clerk/react'
+import { useUser } from '@clerk/react'
+import { useEdu, type EduStatus } from './EduGate'
 import { EDU_PACK, EDU_OFFER_ENDS_LABEL } from '@/lib/site'
 
 type Config = {
@@ -19,19 +20,7 @@ type Config = {
   monthly: { amount: number; regular: number }
 }
 
-type Status = {
-  active: boolean
-  source?: 'owner' | 'member' | 'trial'
-  trialEnds?: string
-  trialEnded?: string
-  kind?: 'personal' | 'institution'
-  institution?: string
-  interval?: 'yearly' | 'monthly'
-  status?: string
-  offer?: boolean
-  currentPeriodEnd?: string
-  accessUntil?: string
-}
+type Status = EduStatus
 
 type RazorpayOptions = Record<string, unknown>
 declare global {
@@ -66,53 +55,29 @@ function loadCheckout(): Promise<boolean> {
 }
 
 export function EduPlan() {
-  const { getToken } = useAuth()
   const { user } = useUser()
   const [config, setConfig] = useState<Config>(FALLBACK)
-  const [status, setStatus] = useState<Status | null>(null)
+  const { status, refresh, api } = useEdu()
   const [interval, setInterval_] = useState<'yearly' | 'monthly'>('yearly')
   const [kind, setKind] = useState<'personal' | 'institution'>('institution')
   const [institution, setInstitution] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
-  const api = useCallback(
-    async (path: string, init?: RequestInit) => {
-      const token = await getToken()
-      const res = await fetch(`/api/v1${path}`, {
-        ...init,
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      })
-      const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(body?.error || body?.message || 'Something went wrong. Please try again.')
-      return body
-    },
-    [getToken],
-  )
-
-  const refresh = useCallback(async () => {
-    try {
-      setStatus(await api('/edu/status'))
-    } catch {
-      setStatus({ active: false })
-    }
-  }, [api])
-
   useEffect(() => {
     fetch('/api/edu/config')
       .then(r => (r.ok ? r.json() : null))
       .then(c => c && setConfig(c))
       .catch(() => {})
-    refresh()
-  }, [refresh])
+  }, [])
 
   // After paying, Razorpay tells the backend by webhook; wait for it.
   const waitForActive = async () => {
     for (let i = 0; i < 20; i++) {
       await new Promise(r => setTimeout(r, 2000))
       const s: Status = await api('/edu/status').catch(() => ({ active: false }))
-      if (s.active) {
-        setStatus(s)
+      if (s.active && s.source === 'owner') {
+        await refresh()
         setMessage('')
         return
       }
@@ -170,7 +135,7 @@ export function EduPlan() {
     }
   }
 
-  const shell = 'mt-8 rounded-[20px] bg-[#13111E] p-7 text-white sm:p-8'
+  const shell = 'mt-8 scroll-mt-24 rounded-[20px] bg-[#13111E] p-7 text-white sm:p-8'
   const eduWord = (
     <>
       ed<span className="text-[#B3A9FF]">U</span> pack
@@ -178,12 +143,12 @@ export function EduPlan() {
   )
 
   if (status === null) {
-    return <div className={`${shell} text-[14px] text-[#C4C0E8]`}>Loading your plan...</div>
+    return <div id="edu-plan" className={`${shell} text-[14px] text-[#C4C0E8]`}>Loading your plan...</div>
   }
 
   if (status.active && status.source === 'member') {
     return (
-      <div className={shell}>
+      <div id="edu-plan" className={shell}>
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-[24px] font-black tracking-[-0.5px]">{eduWord}</span>
           <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">Active</span>
@@ -199,7 +164,7 @@ export function EduPlan() {
   if (status.active && status.source !== 'trial') {
     const cancelled = status.status === 'cancelled' || status.status === 'completed'
     return (
-      <div className={shell}>
+      <div id="edu-plan" className={shell}>
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-[24px] font-black tracking-[-0.5px]">{eduWord}</span>
           <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">Active</span>
@@ -232,10 +197,23 @@ export function EduPlan() {
   })
   const chosen = plans.find(p => p.iv === interval)!
 
+  const startTrial = async () => {
+    setBusy(true)
+    setMessage('')
+    try {
+      await api('/edu/trial', { method: 'POST' })
+      await refresh()
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Could not start the trial.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const trialDaysLeft = status.trialEnds ? Math.max(1, Math.ceil((new Date(status.trialEnds).getTime() - Date.now()) / 86400000)) : 0
 
   return (
-    <div className={shell}>
+    <div id="edu-plan" className={shell}>
       {status.source === 'trial' && (
         <div className="mb-6 rounded-[14px] border border-[#6EE7A0]/30 bg-[#16A34A]/15 px-5 py-4">
           <p className="text-[15px] font-bold text-[#6EE7A0]">
@@ -245,6 +223,17 @@ export function EduPlan() {
             Every bhusku app is unlocked at full features until {date(status.trialEnds)}. After that you move to the Free plan,
             with nothing deleted, unless you take the edU pack below.
           </p>
+        </div>
+      )}
+      {status.trialAvailable && (
+        <div className="mb-6 flex flex-col gap-3 rounded-[14px] border border-[#6EE7A0]/30 bg-[#16A34A]/15 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-[15px] font-bold text-[#6EE7A0]">Try everything free for 7 days</p>
+            <p className="mt-1 text-[13.5px] leading-[1.65] text-[#C4C0E8]">Every bhusku app at full features. No payment details.</p>
+          </div>
+          <button type="button" onClick={startTrial} disabled={busy} className="shrink-0 rounded-[10px] bg-[#6EE7A0] px-5 py-2.5 text-[14px] font-bold text-[#13111E] disabled:opacity-60">
+            Start free trial
+          </button>
         </div>
       )}
       {status.trialEnded && (

@@ -10,11 +10,13 @@ import { useAuth, useClerk, useUser, UserProfile } from '@clerk/react'
 import { BhuskuMark } from '@/components/Logo'
 import { PRODUCTS } from '@/lib/site'
 import { EduPlan } from './EduPlan'
+import { useEdu } from './EduGate'
 
 function Home() {
   const { isLoaded, isSignedIn } = useAuth()
   const { user } = useUser()
   const { signOut } = useClerk()
+  const { openApp } = useEdu()
   const [tab, setTab] = useState<'apps' | 'settings'>('apps')
 
   if (!isLoaded) {
@@ -78,9 +80,13 @@ function Home() {
                 </div>
                 <p className="mt-3 flex-1 text-[13.5px] leading-[1.65] text-[#4B5275]">{p.tagline}</p>
                 {p.appHref ? (
-                  <a href={p.appHref} className="mt-5 block no-underline">
-                    <button className="w-full rounded-[10px] bg-[#13111E] px-4 py-2.5 text-[13.5px] font-bold text-white">Open {p.name}</button>
-                  </a>
+                  <button
+                    type="button"
+                    onClick={() => openApp(p.appHref!, p.name)}
+                    className="mt-5 w-full rounded-[10px] bg-[#13111E] px-4 py-2.5 text-[13.5px] font-bold text-white"
+                  >
+                    Open {p.name}
+                  </button>
                 ) : (
                   <span className="mt-5 block rounded-[10px] bg-[#FFF6E5] px-4 py-2.5 text-center text-[13px] font-bold text-[#B7791F]">Coming soon</span>
                 )}

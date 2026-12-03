@@ -1,13 +1,14 @@
 'use client'
 
 /**
- * The bhusku account (Clerk) for the sign-in, sign-up and account pages only,
- * so the marketing pages never load Clerk. The same account and session work
- * in schedU, formU, execU and every other app on *.bhusku.com.
+ * The bhusku account (Clerk) for the whole site, with the edU pack state
+ * (EduProvider) that the nav, account page and app links share. The same
+ * account and session work in every app on *.bhusku.com.
  */
 import type { ReactNode } from 'react'
 import { ClerkProvider } from '@clerk/react'
 import { CLERK_PUBLISHABLE_KEY } from '@/lib/site'
+import { EduProvider } from './EduGate'
 
 export const clerkAppearance = {
   variables: {
@@ -34,7 +35,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       signUpFallbackRedirectUrl="/account"
       afterSignOutUrl="/"
     >
-      {children}
+      <EduProvider>{children}</EduProvider>
     </ClerkProvider>
   )
 }
