@@ -9,7 +9,7 @@ import Link from 'next/link'
 import { useAuth, useClerk, useUser, UserProfile, RedirectToSignIn } from '@clerk/react'
 import { AccountProvider } from './AccountProvider'
 import { BhuskuMark } from '@/components/Logo'
-import { PRODUCTS, EDU_PACK, EDU_OFFER_YEARLY_PCT } from '@/lib/site'
+import { PRODUCTS, EDU_PACK, EDU_OFFER_YEARLY_PCT, EDU_OFFER_ENDS_LABEL } from '@/lib/site'
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
 
@@ -85,7 +85,7 @@ function Home() {
               <p className="mt-1.5 text-[18px] font-bold">Free plans in each app</p>
               <p className="mt-1 max-w-[520px] text-[13.5px] leading-[1.7] text-[#C4C0E8]">
                 The ed<span className="text-[#B3A9FF]">U</span> pack unlocks every app on one subscription: {inr(EDU_PACK.offerYearlyINR)}/year
-                (inaugural offer, {EDU_OFFER_YEARLY_PCT}% off) or {inr(EDU_PACK.offerMonthlyINR)}/month.
+                (inaugural offer, {EDU_OFFER_YEARLY_PCT}% off, until {EDU_OFFER_ENDS_LABEL}) or {inr(EDU_PACK.offerMonthlyINR)}/month.
               </p>
             </div>
             <Link href="/#edu-pack" className="shrink-0 no-underline">

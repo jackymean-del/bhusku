@@ -121,7 +121,10 @@ export const EDU_PACK = {
   monthlyINR: 1333,
   offerYearlyINR: 7333,
   offerMonthlyINR: 733,
+  // Last day of the inaugural offer. Move it to extend the offer.
+  offerEnds: '2027-01-30',
 }
+export const EDU_OFFER_ENDS_LABEL = new Date(EDU_PACK.offerEnds + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const pctOff = (regular: number, offer: number) => Math.floor(((regular - offer) / regular) * 100)
 export const EDU_OFFER_YEARLY_SAVING_INR = EDU_PACK.yearlyINR - EDU_PACK.offerYearlyINR
 export const EDU_OFFER_YEARLY_PCT = pctOff(EDU_PACK.yearlyINR, EDU_PACK.offerYearlyINR)

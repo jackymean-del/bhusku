@@ -5,7 +5,7 @@ import { BhuskuMark } from '@/components/Logo'
 import { HeroNet } from '@/components/HeroNet'
 import { HeroSlides } from '@/components/HeroSlides'
 import { Reveal } from '@/components/Reveal'
-import { BRAND, PRODUCTS, BUSINESS, SCHEDU_URL, EDU_PACK, EDU_OFFER_YEARLY_SAVING_INR, EDU_OFFER_YEARLY_PCT, EDU_OFFER_MONTHLY_PCT, type Product } from '@/lib/site'
+import { BRAND, PRODUCTS, BUSINESS, SCHEDU_URL, EDU_PACK, EDU_OFFER_YEARLY_SAVING_INR, EDU_OFFER_YEARLY_PCT, EDU_OFFER_MONTHLY_PCT, EDU_OFFER_ENDS_LABEL, type Product } from '@/lib/site'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -143,6 +143,7 @@ export default function Home() {
                 </div>
                 <div className="mt-2 text-[13.5px] text-[#6B6785]">
                   or {inr(EDU_PACK.offerMonthlyINR)}/month <s className="text-[#9A95BC]">{inr(EDU_PACK.monthlyINR)}</s>
+                  <span className="ml-2 font-semibold text-[#B7791F]">· Offer ends {EDU_OFFER_ENDS_LABEL}</span>
                 </div>
                 <div className="mt-9 flex flex-wrap items-center gap-3">
                   <a href="#edu-pack" className="no-underline">
@@ -310,7 +311,7 @@ export default function Home() {
                       Get the edU pack
                     </button>
                   </Link>
-                  <p className="mt-3 text-center text-[12px] text-[#9A95BC]">Regular price {inr(EDU_PACK.yearlyINR)}/year or {inr(EDU_PACK.monthlyINR)}/month. Billed in INR via Razorpay. New apps join the pack as they launch, at no extra cost.</p>
+                  <p className="mt-3 text-center text-[12px] text-[#9A95BC]">Inaugural offer ends {EDU_OFFER_ENDS_LABEL}. Regular price {inr(EDU_PACK.yearlyINR)}/year or {inr(EDU_PACK.monthlyINR)}/month. Billed in INR via Razorpay. New apps join the pack as they launch, at no extra cost.</p>
                 </div>
               </div>
             </div>
