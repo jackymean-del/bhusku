@@ -338,7 +338,9 @@ export default function Home() {
                 <h3 className="mt-2 text-[20px] font-bold text-[#13111E]">The essentials of each app</h3>
                 <ul className="mt-3 space-y-2 text-[14px] leading-[1.6] text-[#4B5275]">
                   <li><strong className="text-[#13111E]">schedU:</strong> clash-free timetables for up to {BUSINESS.freeStaff} staff, every view, Excel and PDF.</li>
-                  <li><strong className="text-[#13111E]">formU, revU, execU:</strong> their core features, to run a small team or try things properly.</li>
+                  <li><strong className="text-[#13111E]">formU:</strong> forms and responses. Approvals, record imports and reports need the pack.</li>
+                  <li><strong className="text-[#13111E]">revU:</strong> marks entry and results. Progress reports, analysis, holistic progress and re-exams need the pack.</li>
+                  <li><strong className="text-[#13111E]">execU:</strong> planning your own day. Follow-ups, team views and MIS sharing need the pack.</li>
                 </ul>
                 <p className="mt-4 text-[13px] leading-[1.7] text-[#6B6785]">
                   Only need timetables? schedU Pro alone is {inr(BUSINESS.proYearlyINR)}/year or {inr(BUSINESS.proMonthlyINR)}/month per{' '}
