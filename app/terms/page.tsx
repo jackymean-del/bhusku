@@ -57,7 +57,8 @@ export default function TermsPage() {
           Subscriptions started on or before {EDU_OFFER_ENDS_LABEL} (or a later date we announce) are at the inaugural price of{' '}
           <strong>₹{EDU_PACK.offerYearlyINR.toLocaleString('en-IN')}/year</strong> or <strong>₹{EDU_PACK.offerMonthlyINR}/month</strong>, and renew
           at that price for as long as they continue. Apps we launch later are added to the pack at no extra cost. An institution&rsquo;s
-          pack covers the members its owner adds on the account page. The edU pack follows the same renewal, cancellation and
+          pack covers the members its owner adds on the account page. Each bhusku account gets one free 7-day trial of the whole pack, with no payment
+          details asked; when it ends the account is on the Free plan, with nothing deleted. The edU pack follows the same renewal, cancellation and
           no-refund terms as other paid plans.
         </p>
       </Section>

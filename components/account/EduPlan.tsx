@@ -21,7 +21,9 @@ type Config = {
 
 type Status = {
   active: boolean
-  source?: 'owner' | 'member'
+  source?: 'owner' | 'member' | 'trial'
+  trialEnds?: string
+  trialEnded?: string
   kind?: 'personal' | 'institution'
   institution?: string
   interval?: 'yearly' | 'monthly'
@@ -194,7 +196,7 @@ export function EduPlan() {
     )
   }
 
-  if (status.active) {
+  if (status.active && status.source !== 'trial') {
     const cancelled = status.status === 'cancelled' || status.status === 'completed'
     return (
       <div className={shell}>
@@ -230,8 +232,29 @@ export function EduPlan() {
   })
   const chosen = plans.find(p => p.iv === interval)!
 
+  const trialDaysLeft = status.trialEnds ? Math.max(1, Math.ceil((new Date(status.trialEnds).getTime() - Date.now()) / 86400000)) : 0
+
   return (
     <div className={shell}>
+      {status.source === 'trial' && (
+        <div className="mb-6 rounded-[14px] border border-[#6EE7A0]/30 bg-[#16A34A]/15 px-5 py-4">
+          <p className="text-[15px] font-bold text-[#6EE7A0]">
+            Free trial: {trialDaysLeft} {trialDaysLeft === 1 ? 'day' : 'days'} left
+          </p>
+          <p className="mt-1 text-[13.5px] leading-[1.65] text-[#C4C0E8]">
+            Every bhusku app is unlocked at full features until {date(status.trialEnds)}. After that you move to the Free plan,
+            with nothing deleted, unless you take the edU pack below.
+          </p>
+        </div>
+      )}
+      {status.trialEnded && (
+        <div className="mb-6 rounded-[14px] border border-white/10 bg-white/[0.05] px-5 py-4">
+          <p className="text-[15px] font-bold">You are on the Free plan</p>
+          <p className="mt-1 text-[13.5px] leading-[1.65] text-[#C4C0E8]">
+            Your free trial ended on {date(status.trialEnded)}. Your work is all still here; take the edU pack to unlock every feature again.
+          </p>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-[24px] font-black tracking-[-0.5px]">Get the {eduWord}</span>
         {config.offerOpen && (

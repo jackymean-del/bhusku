@@ -146,16 +146,16 @@ export default function Home() {
                   <span className="ml-2 font-semibold text-[#B7791F]">· Offer ends {EDU_OFFER_ENDS_LABEL}</span>
                 </div>
                 <div className="mt-9 flex flex-wrap items-center gap-3">
-                  <a href="#edu-pack" className="no-underline">
+                  <Link href="/sign-up" className="no-underline">
                     <button className="rounded-[10px] bg-[#13111E] px-6 py-[13px] text-[14px] font-bold text-white">
-                      See the edU pack →
-                    </button>
-                  </a>
-                  <Link href="/contact" className="no-underline">
-                    <button className="rounded-[10px] border border-[#E8E4FF] bg-white px-6 py-[13px] text-[14px] font-bold text-[#4B5275] transition-colors hover:border-[#7C6FE0] hover:text-[#7C6FE0]">
-                      Get in touch
+                      Start 7-day free trial →
                     </button>
                   </Link>
+                  <a href="#edu-pack" className="no-underline">
+                    <button className="rounded-[10px] border border-[#E8E4FF] bg-white px-6 py-[13px] text-[14px] font-bold text-[#4B5275] transition-colors hover:border-[#7C6FE0] hover:text-[#7C6FE0]">
+                      See the edU pack
+                    </button>
+                  </a>
                 </div>
               </div>
 
@@ -311,6 +311,9 @@ export default function Home() {
                       Get the edU pack
                     </button>
                   </Link>
+                  <Link href="/sign-up" className="mt-2.5 block text-center text-[13px] font-bold text-[#B3A9FF] no-underline hover:text-white">
+                    or start a 7-day free trial, no payment details
+                  </Link>
                   <p className="mt-3 text-center text-[12px] text-[#9A95BC]">Inaugural offer ends {EDU_OFFER_ENDS_LABEL}. Regular price {inr(EDU_PACK.yearlyINR)}/year or {inr(EDU_PACK.monthlyINR)}/month. Billed in INR via Razorpay. New apps join the pack as they launch, at no extra cost.</p>
                 </div>
               </div>
@@ -318,21 +321,30 @@ export default function Home() {
           </Reveal>
 
           <Reveal delay={120}>
-            <div className="mt-6 max-w-[720px] rounded-[18px] border border-[#EFEBFF] bg-[#FCFBFF] p-7 sm:p-8">
-              <p className="text-[15px] leading-[1.8] text-[#4B5275]">
-                <strong className="text-[#13111E]">Just need timetables?</strong> schedU on its own is free for institutions of up to{' '}
-                {BUSINESS.freeStaff} staff. <strong className="text-[#13111E]">Pro</strong> is{' '}
-                <strong className="text-[#13111E]">{inr(BUSINESS.proYearlyINR)}/year</strong> or{' '}
-                <strong className="text-[#13111E]">{inr(BUSINESS.proMonthlyINR)}/month</strong> for every{' '}
-                {BUSINESS.proStaffPerUnit} staff, up to {BUSINESS.enterpriseAbove}; larger institutions and groups get an Enterprise plan.
-                Billed in INR via Razorpay (UPI, cards &amp; netbanking). Cancel anytime and keep paid features until the end of your
-                billing period, plus {BUSINESS.graceDays} days.
-              </p>
-              <a href={`${SCHEDU_URL}/pricing`} className="mt-6 inline-block no-underline">
-                <button className="rounded-[10px] border border-[#E8E4FF] bg-white px-6 py-3 text-[14px] font-bold text-[#4B5275] transition-colors hover:border-[#7C6FE0] hover:text-[#7C6FE0]">
-                  See schedU pricing →
-                </button>
-              </a>
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              <div className="rounded-[18px] border border-[#E8E4FF] bg-white p-7">
+                <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#16A34A]">7-day free trial</p>
+                <h3 className="mt-2 text-[20px] font-bold text-[#13111E]">Everything, free for a week</h3>
+                <p className="mt-2 text-[14.5px] leading-[1.75] text-[#4B5275]">
+                  Create your bhusku account and every app opens at full features for 7 days, with no payment details. When it ends
+                  you move to Free, with nothing deleted.
+                </p>
+                <Link href="/sign-up" className="mt-5 inline-block no-underline">
+                  <button className="rounded-[10px] bg-[#13111E] px-5 py-3 text-[14px] font-bold text-white">Start free trial</button>
+                </Link>
+              </div>
+              <div className="rounded-[18px] border border-[#EFEBFF] bg-[#FCFBFF] p-7">
+                <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#9A95BC]">Free, for ever</p>
+                <h3 className="mt-2 text-[20px] font-bold text-[#13111E]">The essentials of each app</h3>
+                <ul className="mt-3 space-y-2 text-[14px] leading-[1.6] text-[#4B5275]">
+                  <li><strong className="text-[#13111E]">schedU:</strong> clash-free timetables for up to {BUSINESS.freeStaff} staff, every view, Excel and PDF.</li>
+                  <li><strong className="text-[#13111E]">formU, revU, execU:</strong> their core features, to run a small team or try things properly.</li>
+                </ul>
+                <p className="mt-4 text-[13px] leading-[1.7] text-[#6B6785]">
+                  Only need timetables? schedU Pro alone is {inr(BUSINESS.proYearlyINR)}/year or {inr(BUSINESS.proMonthlyINR)}/month per{' '}
+                  {BUSINESS.proStaffPerUnit} staff (<a href={`${SCHEDU_URL}/pricing`} className="font-semibold text-[#7C6FE0] no-underline">schedU pricing</a>).
+                </p>
+              </div>
             </div>
           </Reveal>
         </div>
