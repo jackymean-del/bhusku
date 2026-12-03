@@ -12,7 +12,7 @@ import { EDU_PACK } from '@/lib/site'
 
 export type EduStatus = {
   active: boolean
-  source?: 'owner' | 'member' | 'trial'
+  source?: 'team' | 'owner' | 'member' | 'trial'
   kind?: 'personal' | 'institution'
   institution?: string
   interval?: 'yearly' | 'monthly'

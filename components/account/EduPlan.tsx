@@ -146,6 +146,34 @@ export function EduPlan() {
     return <div id="edu-plan" className={`${shell} text-[14px] text-[#C4C0E8]`}>Loading your plan...</div>
   }
 
+  if (status.active && status.source === 'team') {
+    const consoles = [
+      { name: 'schedU', href: 'https://app.schedu.bhusku.com/owner' },
+      { name: 'formU', href: 'https://formu.bhusku.com/owner' },
+      { name: 'revU', href: 'https://app.revu.bhusku.com/owner' },
+      { name: 'execU', href: 'https://app.execu.bhusku.com/' },
+    ]
+    return (
+      <div id="edu-plan" className={shell}>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-[24px] font-black tracking-[-0.5px]">bhusku owner</span>
+          <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">Every feature</span>
+        </div>
+        <p className="mt-3 text-[14.5px] leading-[1.7] text-[#C4C0E8]">
+          You run bhusku, so every app opens with every feature and nothing to pay. The owner consoles:
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {consoles.map(c => (
+            <a key={c.name} href={c.href} className="rounded-full bg-white/10 px-4 py-2 text-[13.5px] font-semibold text-white no-underline hover:bg-white/20">
+              {c.name} owner console
+            </a>
+          ))}
+        </div>
+        <p className="mt-3 text-[12.5px] text-[#9A95BC]">In execU the console is the Owner tab.</p>
+      </div>
+    )
+  }
+
   if (status.active && status.source === 'member') {
     return (
       <div id="edu-plan" className={shell}>
