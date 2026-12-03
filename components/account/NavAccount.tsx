@@ -121,12 +121,24 @@ export function NavAccount() {
   )
 }
 
-/** The nav's dark pill: the edU pack for everyone, the owner panel for bhusku's own team. */
+/**
+ * The nav's dark pill, by plan: the owner panel for bhusku's own team, the
+ * person's apps once the edU pack is active (bought or through an
+ * organization), the plan during a trial, and the edU pack otherwise.
+ */
 export function NavPill() {
-  const team = useEdu().status?.source === 'team'
+  const { status } = useEdu()
+  const pill =
+    status?.source === 'team'
+      ? { href: '/account?tab=owner', label: 'Owner panel' }
+      : status?.active && (status.source === 'owner' || status.source === 'member')
+        ? { href: '/account', label: 'Your apps' }
+        : status?.source === 'trial'
+          ? { href: '/account#edu-plan', label: 'Upgrade to edU pack' }
+          : { href: '/#edu-pack', label: 'Get edU pack' }
   return (
-    <a href={team ? '/account?tab=owner' : '/#edu-pack'} className="mr-3 hidden no-underline sm:block">
-      <span className="block rounded-full bg-[#13111E] px-[18px] py-2 text-[13px] font-semibold text-white">{team ? 'Owner panel' : 'Get edU pack'}</span>
+    <a href={pill.href} className="mr-3 hidden no-underline sm:block">
+      <span className="block rounded-full bg-[#13111E] px-[18px] py-2 text-[13px] font-semibold text-white">{pill.label}</span>
     </a>
   )
 }
