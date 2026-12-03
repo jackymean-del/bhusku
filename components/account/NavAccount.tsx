@@ -90,20 +90,24 @@ function AppsMenu() {
 
 export function NavAccount() {
   const { isLoaded, isSignedIn } = useAuth()
+  const team = useEdu().status?.source === 'team'
   return (
     <div className="flex items-center gap-2">
       <AppsMenu />
       {!isLoaded ? (
         <span className="h-9 w-9 rounded-full bg-[#F1EEFF]" aria-hidden="true" />
       ) : isSignedIn ? (
-        <UserButton appearance={{ elements: { avatarBox: { width: 36, height: 36 } } }}>
-          <UserButton.MenuItems>
-            <UserButton.Link
-              label="Your apps and plan"
-              href="/account"
-              labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>▦</span>}
-            />
-          </UserButton.MenuItems>
+        <UserButton key={team ? 'team' : 'user'} appearance={{ elements: { avatarBox: { width: 36, height: 36 } } }}>
+          {team ? (
+            <UserButton.MenuItems>
+              <UserButton.Link label="Owner panel" href="/account?tab=owner" labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>★</span>} />
+              <UserButton.Link label="Your apps and plan" href="/account" labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>▦</span>} />
+            </UserButton.MenuItems>
+          ) : (
+            <UserButton.MenuItems>
+              <UserButton.Link label="Your apps and plan" href="/account" labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>▦</span>} />
+            </UserButton.MenuItems>
+          )}
         </UserButton>
       ) : (
         <Link
@@ -114,5 +118,15 @@ export function NavAccount() {
         </Link>
       )}
     </div>
+  )
+}
+
+/** The nav's dark pill: the edU pack for everyone, the owner panel for bhusku's own team. */
+export function NavPill() {
+  const team = useEdu().status?.source === 'team'
+  return (
+    <a href={team ? '/account?tab=owner' : '/#edu-pack'} className="mr-3 hidden no-underline sm:block">
+      <span className="block rounded-full bg-[#13111E] px-[18px] py-2 text-[13px] font-semibold text-white">{team ? 'Owner panel' : 'Get edU pack'}</span>
+    </a>
   )
 }

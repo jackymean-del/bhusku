@@ -4,20 +4,26 @@
  * The signed-in bhusku home: every app in one place, the plan, and account
  * settings. Apps share this account's session, so "Open" lands signed in.
  */
-import { Component, useState, type ReactNode } from 'react'
+import { Component, useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useAuth, useClerk, useUser, UserProfile } from '@clerk/react'
 import { BhuskuMark } from '@/components/Logo'
 import { PRODUCTS } from '@/lib/site'
 import { EduPlan } from './EduPlan'
 import { useEdu } from './EduGate'
+import { OwnerPanel } from './OwnerPanel'
 
 function Home() {
   const { isLoaded, isSignedIn } = useAuth()
   const { user } = useUser()
   const { signOut } = useClerk()
-  const { openApp } = useEdu()
-  const [tab, setTab] = useState<'apps' | 'settings'>('apps')
+  const { openApp, status } = useEdu()
+  const [tab, setTab] = useState<'apps' | 'owner' | 'settings'>('apps')
+  const team = status?.source === 'team'
+  // bhusku.com/account?tab=owner opens the owner panel straight away.
+  useEffect(() => {
+    if (team && new URLSearchParams(window.location.search).get('tab') === 'owner') setTab('owner')
+  }, [team])
 
   if (!isLoaded) {
     return (
@@ -51,14 +57,14 @@ function Home() {
           <p className="mt-1 text-[14px] text-[#4B5275]">{user?.primaryEmailAddress?.emailAddress}</p>
         </div>
         <div className="flex gap-2 rounded-[12px] border border-[#EFEBFF] bg-white p-1">
-          {(['apps', 'settings'] as const).map(t => (
+          {(team ? (['apps', 'owner', 'settings'] as const) : (['apps', 'settings'] as const)).map(t => (
             <button
               key={t}
               type="button"
               onClick={() => setTab(t)}
               className={`rounded-[9px] px-4 py-2 text-[13px] font-bold ${tab === t ? 'bg-[#13111E] text-white' : 'text-[#4B5275] hover:text-[#7C6FE0]'}`}
             >
-              {t === 'apps' ? 'Apps' : 'Account settings'}
+              {t === 'apps' ? 'Apps' : t === 'owner' ? 'Owner panel' : 'Account settings'}
             </button>
           ))}
         </div>
@@ -96,6 +102,8 @@ function Home() {
 
           <EduPlan />
         </>
+      ) : tab === 'owner' && team ? (
+        <OwnerPanel />
       ) : (
         <div className="mt-10 flex justify-center">
           <UserProfile routing="hash" />
