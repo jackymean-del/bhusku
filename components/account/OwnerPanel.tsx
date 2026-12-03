@@ -58,8 +58,33 @@ const endInput = (iso: string | null) => {
   return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
 }
 const planLabel = (p: Pack) =>
-  p.plan === 'manual' ? 'Added by hand' : `${p.interval === 'monthly' ? 'Monthly' : 'Yearly'}${p.plan.endsWith('_offer') ? ', inaugural' : ''}`
-const appsLabel = (apps: string[] | null) => (apps ? apps.map(a => APP_NAMES[a] || a).join(', ') : 'All apps')
+  p.plan === 'manual' ? 'Complimentary' : `${p.interval === 'monthly' ? 'Monthly' : 'Annual'}${p.plan.endsWith('_offer') ? ' (launch offer)' : ''}`
+const appsLabel = (apps: string[] | null) => (apps ? apps.map(a => APP_NAMES[a] || a).join(', ') : 'All products')
+const STATUS: Record<string, { label: string; tone: 'green' | 'amber' | 'grey' | 'red' }> = {
+  active: { label: 'Active', tone: 'green' },
+  authenticated: { label: 'Active', tone: 'green' },
+  pending: { label: 'Payment due', tone: 'amber' },
+  halted: { label: 'Payment failed', tone: 'red' },
+  cancelled: { label: 'Cancelled', tone: 'grey' },
+  completed: { label: 'Ended', tone: 'grey' },
+  expired: { label: 'Expired', tone: 'grey' },
+  disabled: { label: 'Disabled', tone: 'red' },
+}
+const TONES = {
+  green: 'bg-[#ECFDF3] text-[#027A48] before:bg-[#12B76A]',
+  amber: 'bg-[#FFFAEB] text-[#B54708] before:bg-[#F79009]',
+  red: 'bg-[#FEF3F2] text-[#B42318] before:bg-[#F04438]',
+  grey: 'bg-[#F2F4F7] text-[#344054] before:bg-[#98A2B3]',
+}
+function StatusBadge({ pack }: { pack: Pack }) {
+  const key = !pack.enabled ? 'disabled' : pack.active ? 'active' : pack.status
+  const s = STATUS[key] ?? { label: key.charAt(0).toUpperCase() + key.slice(1), tone: 'grey' as const }
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-semibold before:h-1.5 before:w-1.5 before:rounded-full before:content-[''] ${TONES[s.tone]}`}>
+      {s.label}
+    </span>
+  )
+}
 
 const input = 'w-full rounded-[10px] border border-[#E8E4FF] bg-white px-3 py-2 text-[13.5px] text-[#13111E] outline-none focus:border-[#7C6FE0]'
 const btnDark = 'rounded-[10px] bg-[#13111E] px-4 py-2 text-[13px] font-bold text-white disabled:opacity-50'
@@ -132,7 +157,7 @@ function AddPack({ api, onDone }: { api: Api; onDone: () => void }) {
       setNote('')
       onDone()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not add the pack.')
+      setError(e instanceof Error ? e.message : 'The subscription could not be created.')
     } finally {
       setBusy(false)
     }
@@ -141,38 +166,39 @@ function AddPack({ api, onDone }: { api: Api; onDone: () => void }) {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className={btnDark}>
-        Add a pack
+        New subscription
       </button>
     )
   }
   return (
     <div className="mt-3 rounded-[16px] border border-[#E8E4FF] bg-white p-5">
-      <p className="text-[15px] font-bold text-[#13111E]">Add a pack</p>
+      <p className="text-[15px] font-bold text-[#13111E]">New subscription</p>
+      <p className="mt-1 text-[13px] text-[#6B6785]">Complimentary access, without payment.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <Field label="For">
+        <Field label="Type">
           <select value={kind} onChange={e => setKind(e.target.value as 'institution' | 'personal')} className={input}>
-            <option value="institution">An institution</option>
-            <option value="personal">A person</option>
+            <option value="institution">Organization</option>
+            <option value="personal">Individual</option>
           </select>
         </Field>
         {kind === 'institution' && (
-          <Field label="Institution">
+          <Field label="Organization name">
             <input value={institution} onChange={e => setInstitution(e.target.value)} className={input} />
           </Field>
         )}
-        <Field label={kind === 'institution' ? 'Admin email' : 'Email'}>
+        <Field label={kind === 'institution' ? 'Administrator email' : 'Email'}>
           <input type="email" value={adminEmail} onChange={e => setAdminEmail(e.target.value)} className={input} />
         </Field>
-        <Field label="Ends on (blank: no end)">
+        <Field label="Expiry date (optional)">
           <input type="date" value={endsOn} onChange={e => setEndsOn(e.target.value)} className={input} />
         </Field>
         <div className="sm:col-span-2">
-          <Field label="Apps">
+          <Field label="Products">
             <AppPicker value={apps} onChange={setApps} />
           </Field>
         </div>
         <div className="sm:col-span-2">
-          <Field label="Note">
+          <Field label="Internal note (optional)">
             <input value={note} onChange={e => setNote(e.target.value)} className={input} />
           </Field>
         </div>
@@ -180,7 +206,7 @@ function AddPack({ api, onDone }: { api: Api; onDone: () => void }) {
       {error && <p className="mt-3 text-[13px] text-[#B4232C]">{error}</p>}
       <div className="mt-4 flex gap-2">
         <button type="button" onClick={save} disabled={busy || apps.length === 0} className={btnDark}>
-          {busy ? 'Adding...' : 'Add'}
+          {busy ? 'Creating...' : 'Create subscription'}
         </button>
         <button type="button" onClick={() => setOpen(false)} disabled={busy} className={btnLight}>
           Cancel
@@ -199,7 +225,7 @@ function Members({ api, id, max }: { api: Api; id: string; max: number }) {
   const load = useCallback(() => {
     api(`/edu/owner/members?id=${encodeURIComponent(id)}`)
       .then(r => setMembers(r.members || []))
-      .catch(e => setMsg(e instanceof Error ? e.message : 'Could not load members.'))
+      .catch(e => setMsg(e instanceof Error ? e.message : 'Users could not be loaded.'))
   }, [api, id])
   useEffect(load, [load])
 
@@ -209,20 +235,20 @@ function Members({ api, id, max }: { api: Api; id: string; max: number }) {
     try {
       const r = await api('/edu/owner/members', { method: 'POST', body: JSON.stringify({ id, emails }) })
       const parts = []
-      if (r.added?.length) parts.push(`Added ${r.added.length}.`)
-      if (r.invalid?.length) parts.push(`Not email addresses: ${r.invalid.join(', ')}.`)
-      if (r.full?.length) parts.push(`Full (${r.max}): ${r.full.join(', ')} not added.`)
+      if (r.added?.length) parts.push(`${r.added.length} ${r.added.length === 1 ? 'user' : 'users'} added.`)
+      if (r.invalid?.length) parts.push(`Invalid email: ${r.invalid.join(', ')}.`)
+      if (r.full?.length) parts.push(`User limit (${r.max}) reached: ${r.full.join(', ')} not added.`)
       setMsg(parts.join(' '))
       setEmails('')
       load()
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Could not add.')
+      setMsg(e instanceof Error ? e.message : 'Users could not be added.')
     } finally {
       setBusy(false)
     }
   }
   const remove = async (email: string) => {
-    if (!window.confirm(`Remove ${email} from this pack?`)) return
+    if (!window.confirm(`Remove ${email} from this subscription? They will lose access immediately.`)) return
     await api('/edu/owner/members/remove', { method: 'POST', body: JSON.stringify({ id, email }) }).catch(() => {})
     load()
   }
@@ -230,7 +256,7 @@ function Members({ api, id, max }: { api: Api; id: string; max: number }) {
   return (
     <div className="sm:col-span-2">
       <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#9A95BC]">
-        Members ({members.length} of {max})
+        Users ({members.length} of {max})
       </p>
       {members.length > 0 && (
         <ul className="mt-2 divide-y divide-[#F3F0FF] rounded-[10px] border border-[#EFEBFF]">
@@ -245,9 +271,9 @@ function Members({ api, id, max }: { api: Api; id: string; max: number }) {
         </ul>
       )}
       <div className="mt-2 flex gap-2">
-        <input value={emails} onChange={e => setEmails(e.target.value)} placeholder="Emails, separated by commas" className={input} />
+        <input value={emails} onChange={e => setEmails(e.target.value)} placeholder="Email addresses, separated by commas" className={input} />
         <button type="button" onClick={add} disabled={busy || !emails.trim()} className={btnLight}>
-          Add
+          Add users
         </button>
       </div>
       {msg && <p className="mt-2 text-[12.5px] text-[#6B6785]">{msg}</p>}
@@ -265,7 +291,7 @@ function ManagePack({ api, pack, max, onDone }: { api: Api; pack: Pack; max: num
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
 
-  const update = async (change: Record<string, unknown>, done = 'Saved.') => {
+  const update = async (change: Record<string, unknown>, done = 'Changes saved.') => {
     setBusy(true)
     setMsg('')
     try {
@@ -273,22 +299,22 @@ function ManagePack({ api, pack, max, onDone }: { api: Api; pack: Pack; max: num
       setMsg(done)
       onDone()
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Could not save.')
+      setMsg(e instanceof Error ? e.message : 'Changes could not be saved.')
     } finally {
       setBusy(false)
     }
   }
   const remove = async () => {
     const warning = manual
-      ? 'Remove this pack and its members?'
-      : 'Remove this paid pack? Access ends now and Razorpay stops billing. Payments already made are not refunded.'
+      ? 'Delete this subscription? All users will lose access immediately. This cannot be undone.'
+      : 'Cancel this subscription? Access ends immediately and billing stops. Payments already made are non-refundable. This cannot be undone.'
     if (!window.confirm(warning)) return
     setBusy(true)
     try {
       await api('/edu/owner/pack/remove', { method: 'POST', body: JSON.stringify({ id: pack.id }) })
       onDone()
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Could not remove.')
+      setMsg(e instanceof Error ? e.message : 'The subscription could not be removed.')
       setBusy(false)
     }
   }
@@ -297,26 +323,34 @@ function ManagePack({ api, pack, max, onDone }: { api: Api; pack: Pack; max: num
     <div className="grid gap-4 bg-[#FBFAFF] p-5 sm:grid-cols-2">
       <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
         <span className="text-[13px] font-bold text-[#13111E]">Access</span>
-        <button type="button" disabled={busy} onClick={() => update({ enabled: !pack.enabled }, pack.enabled ? 'Switched off.' : 'Switched on.')} className={pack.enabled ? btnLight : btnDark}>
-          {pack.enabled ? 'Switch off' : 'Switch on'}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={pack.enabled}
+          aria-label="Access"
+          disabled={busy}
+          onClick={() => update({ enabled: !pack.enabled }, pack.enabled ? 'Subscription disabled.' : 'Subscription enabled.')}
+          className={`relative h-6 w-11 rounded-full transition-colors disabled:opacity-50 ${pack.enabled ? 'bg-[#12B76A]' : 'bg-[#D0D5DD]'}`}
+        >
+          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${pack.enabled ? 'left-[22px]' : 'left-0.5'}`} />
         </button>
-        <span className="text-[12.5px] text-[#6B6785]">{pack.enabled ? 'On' : 'Off'}</span>
+        <span className="text-[13px] text-[#6B6785]">{pack.enabled ? 'Enabled' : 'Disabled'}</span>
       </div>
 
       <div className="sm:col-span-2">
-        <Field label="Apps">
+        <Field label="Products">
           <div className="flex flex-wrap items-center gap-3">
             <AppPicker value={apps} onChange={setApps} />
             <button type="button" disabled={busy || apps.length === 0} onClick={() => update({ apps })} className={btnLight}>
-              Save apps
+              Save
             </button>
           </div>
         </Field>
       </div>
 
-      <Field label={pack.kind === 'institution' ? 'Admin email' : 'Email'}>
+      <Field label={pack.kind === 'institution' ? 'Administrator email' : 'Email'}>
         <div className="flex gap-2">
-          <input type="email" value={adminEmail} onChange={e => setAdminEmail(e.target.value)} placeholder={manual ? '' : pack.email || 'The buyer'} className={input} />
+          <input type="email" value={adminEmail} onChange={e => setAdminEmail(e.target.value)} placeholder={manual ? '' : pack.email || 'Purchaser'} className={input} />
           <button type="button" disabled={busy} onClick={() => update({ adminEmail })} className={btnLight}>
             Save
           </button>
@@ -324,7 +358,7 @@ function ManagePack({ api, pack, max, onDone }: { api: Api; pack: Pack; max: num
       </Field>
 
       {pack.kind === 'institution' && (
-        <Field label="Institution">
+        <Field label="Organization name">
           <div className="flex gap-2">
             <input value={institution} onChange={e => setInstitution(e.target.value)} className={input} />
             <button type="button" disabled={busy} onClick={() => update({ institution })} className={btnLight}>
@@ -335,7 +369,7 @@ function ManagePack({ api, pack, max, onDone }: { api: Api; pack: Pack; max: num
       )}
 
       {manual && (
-        <Field label="Ends on (blank: no end)">
+        <Field label="Expiry date">
           <div className="flex gap-2">
             <input type="date" value={endsOn} onChange={e => setEndsOn(e.target.value)} className={input} />
             <button type="button" disabled={busy} onClick={() => update({ endsOn })} className={btnLight}>
@@ -345,7 +379,7 @@ function ManagePack({ api, pack, max, onDone }: { api: Api; pack: Pack; max: num
         </Field>
       )}
 
-      <Field label="Note">
+      <Field label="Internal note">
         <div className="flex gap-2">
           <input value={note} onChange={e => setNote(e.target.value)} className={input} />
           <button type="button" disabled={busy} onClick={() => update({ note })} className={btnLight}>
@@ -358,7 +392,7 @@ function ManagePack({ api, pack, max, onDone }: { api: Api; pack: Pack; max: num
 
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <button type="button" disabled={busy} onClick={remove} className={btnDanger}>
-          Remove pack
+          {manual ? 'Delete subscription' : 'Cancel subscription'}
         </button>
         {msg && <span className="text-[12.5px] text-[#6B6785]">{msg}</span>}
       </div>
@@ -379,18 +413,18 @@ export function OwnerPanel() {
         setData(d)
         setError('')
       })
-      .catch(e => setError(e instanceof Error ? e.message : 'Could not load the owner panel.'))
+      .catch(e => setError(e instanceof Error ? e.message : 'The owner panel could not be loaded.'))
   }, [api])
   useEffect(load, [load])
 
   const endTrial = async (t: Trial) => {
-    if (!window.confirm(`End the free trial of ${t.email || 'this account'} now?`)) return
+    if (!window.confirm(`End the trial for ${t.email || 'this account'} now? The account moves to the Free plan.`)) return
     setTrialMsg('')
     try {
       await api('/edu/owner/trial/end', { method: 'POST', body: JSON.stringify({ id: t.id }) })
       load()
     } catch (e) {
-      setTrialMsg(e instanceof Error ? e.message : 'Could not end the trial.')
+      setTrialMsg(e instanceof Error ? e.message : 'The trial could not be ended.')
     }
   }
 
@@ -398,10 +432,10 @@ export function OwnerPanel() {
     <div className="mt-10">
       <div className="rounded-[20px] bg-[#13111E] p-7 text-white sm:p-8">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-[24px] font-black tracking-[-0.5px]">bhusku owner</span>
-          <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">Full access</span>
+          <span className="text-[24px] font-black tracking-[-0.5px]">Owner panel</span>
+          <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">Owner</span>
         </div>
-        <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#9A95BC]">Owner consoles</p>
+        <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#9A95BC]">Product consoles</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {CONSOLES.map(c => (
             <a key={c.name} href={c.href} className="rounded-full bg-white/10 px-4 py-2 text-[13.5px] font-semibold text-white no-underline hover:bg-white/20">
@@ -416,58 +450,63 @@ export function OwnerPanel() {
 
       {data && (
         <>
-          <h2 className="mt-10 text-[18px] font-extrabold text-[#13111E]">edU pack</h2>
-          <p className="mt-1 text-[13px] text-[#6B6785]">Inaugural offer: {data.offerOpen ? 'open' : 'closed'}</p>
+          <div className="mt-10 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-[18px] font-extrabold text-[#13111E]">Overview</h2>
+            <p className="text-[13px] text-[#6B6785]">Launch offer: {data.offerOpen ? 'Active' : 'Ended'}</p>
+          </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Figure label="Active packs" value={data.figures.activePacks} hint={`${data.figures.institutionPacks} institution, ${data.figures.personalPacks} personal`} />
-            <Figure label="Monthly value" value={inr(data.figures.monthlyINR)} />
-            <Figure label="Free trials" value={data.figures.trialsRunning} hint={`Running, ${data.figures.trialsEnded} ended`} />
-            <Figure label="Institution members" value={data.figures.members} hint={`${data.figures.checkoutsOpen} unpaid checkouts (30 days)`} />
+            <Figure label="Active subscriptions" value={data.figures.activePacks} hint={`${data.figures.institutionPacks} organization, ${data.figures.personalPacks} individual`} />
+            <Figure label="Monthly recurring revenue" value={inr(data.figures.monthlyINR)} hint="Paid subscriptions" />
+            <Figure label="Active trials" value={data.figures.trialsRunning} hint={`${data.figures.trialsEnded} expired`} />
+            <Figure label="Organization users" value={data.figures.members} hint={`${data.figures.checkoutsOpen} abandoned checkouts (30 days)`} />
           </div>
 
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[18px] font-extrabold text-[#13111E]">Packs</h2>
+          <div className="mt-10">
+            <h2 className="text-[18px] font-extrabold text-[#13111E]">Subscriptions</h2>
+            <p className="mt-1 text-[13px] text-[#6B6785]">edU pack subscriptions across all organizations and individuals.</p>
           </div>
-          <div className="mt-3">
+          <div className="mt-4">
             <AddPack api={api} onDone={load} />
           </div>
           <div className="mt-3 overflow-x-auto rounded-[16px] border border-[#EFEBFF] bg-white">
             <table className="w-full min-w-[820px] text-left text-[13px]">
               <thead className="bg-[#F8F6FF] text-[11px] uppercase tracking-[0.08em] text-[#9A95BC]">
                 <tr>
-                  <th className="px-4 py-3">For</th>
-                  <th className="px-4 py-3">Admin</th>
+                  <th className="px-4 py-3">Customer</th>
+                  <th className="px-4 py-3">Administrator</th>
                   <th className="px-4 py-3">Plan</th>
-                  <th className="px-4 py-3">Apps</th>
+                  <th className="px-4 py-3">Products</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Members</th>
-                  <th className="px-4 py-3">Renews or ends</th>
+                  <th className="px-4 py-3">Users</th>
+                  <th className="px-4 py-3">Renewal / expiry</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
               <tbody>
                 {data.packs.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="px-4 py-6 text-center text-[#9A95BC]">No packs yet.</td>
+                    <td colSpan={8} className="px-4 py-6 text-center text-[#9A95BC]">No subscriptions yet.</td>
                   </tr>
                 )}
                 {data.packs.map(p => {
                   const open = openId === p.id
-                  const state = !p.enabled ? 'off' : p.active ? (p.plan === 'manual' ? 'active' : p.status) : p.status
                   return (
                     <PackRows key={p.id}>
-                      <tr className="border-t border-[#F3F0FF]">
-                        <td className="px-4 py-3 text-[#13111E]">{p.kind === 'institution' ? p.institution || 'Institution' : 'Personal'}</td>
+                      <tr className={`border-t border-[#F3F0FF] ${open ? 'bg-[#FBFAFF]' : 'hover:bg-[#FCFBFF]'}`}>
+                        <td className="px-4 py-3">
+                          <span className="block font-semibold text-[#13111E]">{p.kind === 'institution' ? p.institution || 'Organization' : p.adminEmail || p.email || 'Individual'}</span>
+                          <span className="block text-[12px] text-[#9A95BC]">{p.kind === 'institution' ? 'Organization' : 'Individual'}</span>
+                        </td>
                         <td className="px-4 py-3">{p.adminEmail || p.email || '-'}</td>
                         <td className="px-4 py-3">{planLabel(p)}</td>
                         <td className="px-4 py-3">{appsLabel(p.apps)}</td>
                         <td className="px-4 py-3">
-                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${p.active && p.enabled ? 'bg-[#E7F8EE] text-[#15803D]' : 'bg-[#F3F0FF] text-[#6B6785]'}`}>{state}</span>
+                          <StatusBadge pack={p} />
                         </td>
                         <td className="px-4 py-3">{p.kind === 'institution' ? p.members : '-'}</td>
-                        <td className="px-4 py-3">{p.plan === 'manual' && !p.currentPeriodEnd ? 'No end' : day(p.currentPeriodEnd)}</td>
+                        <td className="px-4 py-3">{p.plan === 'manual' && !p.currentPeriodEnd ? 'No expiry' : day(p.currentPeriodEnd)}</td>
                         <td className="px-4 py-3 text-right">
-                          <button type="button" onClick={() => setOpenId(open ? '' : p.id)} className="text-[12.5px] font-bold text-[#7C6FE0]">
+                          <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? '' : p.id)} className="rounded-[8px] border border-[#E8E4FF] px-3 py-1.5 text-[12.5px] font-bold text-[#13111E] hover:border-[#7C6FE0]">
                             {open ? 'Close' : 'Manage'}
                           </button>
                         </td>
@@ -486,16 +525,19 @@ export function OwnerPanel() {
             </table>
           </div>
 
-          <h2 className="mt-10 text-[18px] font-extrabold text-[#13111E]">Free trials</h2>
+          <div className="mt-10">
+            <h2 className="text-[18px] font-extrabold text-[#13111E]">Trials</h2>
+            <p className="mt-1 text-[13px] text-[#6B6785]">7-day trials of the edU pack.</p>
+          </div>
           {trialMsg && <p className="mt-2 text-[13px] text-[#B4232C]">{trialMsg}</p>}
           <div className="mt-3 overflow-x-auto rounded-[16px] border border-[#EFEBFF] bg-white">
             <table className="w-full min-w-[620px] text-left text-[13px]">
               <thead className="bg-[#F8F6FF] text-[11px] uppercase tracking-[0.08em] text-[#9A95BC]">
                 <tr>
                   <th className="px-4 py-3">Account</th>
-                  <th className="px-4 py-3">Started</th>
-                  <th className="px-4 py-3">Ends</th>
-                  <th className="px-4 py-3">Then</th>
+                  <th className="px-4 py-3">Start date</th>
+                  <th className="px-4 py-3">End date</th>
+                  <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -509,13 +551,13 @@ export function OwnerPanel() {
                   const running = new Date(t.endsAt) > new Date()
                   return (
                     <tr key={t.id} className="border-t border-[#F3F0FF]">
-                      <td className="px-4 py-3 text-[#13111E]">{t.email || '-'}</td>
+                      <td className="px-4 py-3 font-semibold text-[#13111E]">{t.email || '-'}</td>
                       <td className="px-4 py-3">{day(t.startedAt)}</td>
                       <td className="px-4 py-3">{day(t.endsAt)}</td>
-                      <td className="px-4 py-3">{t.paid ? 'Bought the pack' : running ? 'Running' : 'Free plan'}</td>
+                      <td className="px-4 py-3">{t.paid ? 'Converted' : running ? 'Active' : 'Expired'}</td>
                       <td className="px-4 py-3 text-right">
                         {running && (
-                          <button type="button" onClick={() => endTrial(t)} className="text-[12.5px] font-bold text-[#B4232C]">
+                          <button type="button" onClick={() => endTrial(t)} className="rounded-[8px] border border-[#F5C2C2] px-3 py-1.5 text-[12.5px] font-bold text-[#B4232C] hover:bg-[#FDECEC]">
                             End trial
                           </button>
                         )}

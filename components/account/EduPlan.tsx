@@ -154,8 +154,8 @@ export function EduPlan() {
       <div id="edu-plan" className={shell}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-[24px] font-black tracking-[-0.5px]">bhusku owner</span>
-            <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">Full access</span>
+            <span className="text-[24px] font-black tracking-[-0.5px]">Owner account</span>
+            <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">All products</span>
           </div>
           <a href="/account?tab=owner" className="rounded-full bg-white px-4 py-2 text-[13.5px] font-bold text-[#13111E] no-underline">Owner panel</a>
         </div>
