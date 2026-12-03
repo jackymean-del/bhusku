@@ -5,6 +5,7 @@
  * left; the right side shows what the account opens. Clerk uses hash routing
  * here because the site is a static export (one HTML file per page).
  */
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { SignIn, SignUp, useAuth } from '@clerk/react'
 import { BhuskuMark } from '@/components/Logo'
@@ -40,8 +41,19 @@ function AppsPanel() {
   )
 }
 
+/** An email address passed in the link (?email=), as sent in a welcome email, to fill in the form. */
+function useLinkEmail(): string | null {
+  const [email, setEmail] = useState<string | null>(null)
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get('email') || ''
+    setEmail(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : '')
+  }, [])
+  return email
+}
+
 function Form({ mode }: { mode: 'in' | 'up' }) {
   const { isLoaded, isSignedIn } = useAuth()
+  const email = useLinkEmail()
   if (isLoaded && isSignedIn) {
     return (
       <div className="w-full max-w-[400px] rounded-[16px] border border-[#EFEBFF] bg-white p-7 text-center">
@@ -52,10 +64,13 @@ function Form({ mode }: { mode: 'in' | 'up' }) {
       </div>
     )
   }
+  // Wait for the link's email, so the form starts with it filled in.
+  if (email === null) return null
+  const initialValues = email ? { emailAddress: email } : undefined
   return mode === 'up' ? (
-    <SignUp routing="hash" signInUrl="/sign-in" appearance={{ elements: { header: { display: 'none' } } }} />
+    <SignUp key={email} routing="hash" signInUrl="/sign-in" initialValues={initialValues} appearance={{ elements: { header: { display: 'none' } } }} />
   ) : (
-    <SignIn routing="hash" signUpUrl="/sign-up" appearance={{ elements: { header: { display: 'none' } } }} />
+    <SignIn key={email} routing="hash" signUpUrl="/sign-up" initialValues={initialValues} appearance={{ elements: { header: { display: 'none' } } }} />
   )
 }
 
