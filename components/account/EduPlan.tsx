@@ -54,6 +54,9 @@ function loadCheckout(): Promise<boolean> {
   })
 }
 
+const APP_NAMES: Record<string, string> = { schedu: 'schedU', formu: 'formU', revu: 'revU', execu: 'execU' }
+const appName = (k: string) => APP_NAMES[k] || k
+
 export function EduPlan() {
   const { user } = useUser()
   const [config, setConfig] = useState<Config>(FALLBACK)
@@ -186,15 +189,16 @@ export function EduPlan() {
         </div>
         <p className="mt-3 text-[14.5px] leading-[1.7] text-[#C4C0E8]">
           {status.kind === 'institution' && status.institution ? <>For <strong className="text-white">{status.institution}</strong>. </> : 'Personal pack. '}
-          Billed {status.interval === 'monthly' ? 'monthly' : 'yearly'}.{' '}
-          {cancelled
+          {status.manual ? (status.currentPeriodEnd ? `Until ${date(status.currentPeriodEnd)}.` : '') : <>Billed {status.interval === 'monthly' ? 'monthly' : 'yearly'}.{' '}</>}
+          {status.apps && <> Apps: {status.apps.map(appName).join(', ')}.</>}
+          {status.manual ? null : cancelled
             ? `Cancelled: every app stays unlocked until ${date(status.accessUntil)}.`
             : status.currentPeriodEnd
               ? `Renews on ${date(status.currentPeriodEnd)}.`
               : ''}
         </p>
         {message && <p className="mt-3 text-[13.5px] text-[#E8B54A]">{message}</p>}
-        {!cancelled && (
+        {!cancelled && !status.manual && (
           <button type="button" onClick={cancel} disabled={busy} className="mt-5 text-[13px] font-semibold text-[#9A95BC] hover:text-white disabled:opacity-50">
             Cancel the edU pack
           </button>

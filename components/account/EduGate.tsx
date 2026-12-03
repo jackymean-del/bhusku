@@ -23,6 +23,9 @@ export type EduStatus = {
   trialEnds?: string
   trialEnded?: string
   trialAvailable?: boolean
+  manual?: boolean
+  enabled?: boolean
+  apps?: string[]
 }
 
 type Api = (path: string, init?: RequestInit) => Promise<any> // eslint-disable-line @typescript-eslint/no-explicit-any
