@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from 'react'
 import { useDir } from './DataPage'
+import { Dialog } from './Dialog'
 import { plural, ui, type Level, type Person, type Section } from './lib'
 
 export function Structure() {
@@ -244,10 +245,17 @@ function Shuffle({ level, sections, onClose }: { level: Level; sections: Section
   const S = labels.section.toLowerCase()
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#13111E]/30 p-4" onClick={onClose}>
-      <div className="w-full max-w-[480px] rounded-[16px] bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()} role="dialog" aria-label={`Reshuffle ${level.name}`}>
-        <h3 className="text-[17px] font-extrabold text-[#13111E]">Reshuffle {level.name}</h3>
-        <p className="mt-1 text-[13px] text-[#4B5275]">Everyone in {level.name} is spread again across the {S}s you choose.</p>
+    <Dialog
+      title={`Reshuffle ${level.name}`}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className={ui.primary} disabled={busy || !preview?.total} onClick={apply}>{busy ? 'Applying...' : 'Apply'}</button>
+          <button type="button" className={ui.secondary} onClick={onClose}>Cancel</button>
+        </>
+      }
+    >
+        <p className="text-[13px] text-[#4B5275]">Everyone in {level.name} is spread again across the {S}s you choose.</p>
         <p className={`${ui.label} mt-4`}>{plural(labels.section)}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {sections.map(s => (
@@ -270,11 +278,6 @@ function Shuffle({ level, sections, onClose }: { level: Level; sections: Section
           </p>
         )}
         {error && <p className="mt-3 rounded-[10px] bg-[#FEF3F2] px-4 py-2.5 text-[13px] text-[#B42318]">{error}</p>}
-        <div className="mt-5 flex gap-2">
-          <button type="button" className={ui.primary} disabled={busy || !preview?.total} onClick={apply}>{busy ? 'Applying...' : 'Apply'}</button>
-          <button type="button" className={ui.secondary} onClick={onClose}>Cancel</button>
-        </div>
-      </div>
-    </div>
+    </Dialog>
   )
 }

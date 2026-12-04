@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useDir } from './DataPage'
+import { Dialog } from './Dialog'
 import { dateLabel, OUTCOMES, plural, ui, type Kind, type Person, type Session } from './lib'
 
 /** A sensible next session after s: the same dates one year on. */
@@ -133,8 +134,17 @@ function EditSession({ session, onClose }: { session: Session; onClose: () => vo
     }
   }
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#13111E]/30 p-4" onClick={onClose}>
-      <div className="w-full max-w-[400px] rounded-[16px] bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()} role="dialog" aria-label="Edit session">
+    <Dialog
+      title={`Edit ${session.name}`}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className={ui.primary} onClick={save}>Save</button>
+          <button type="button" className={ui.secondary} onClick={onClose}>Cancel</button>
+          {error && <span className="text-[13px] text-[#B42318]">{error}</span>}
+        </>
+      }
+    >
         <label className="block text-[12px] font-bold text-[#4B5275]">
           Name
           <input className={`${ui.input} mt-1 w-full`} value={v.name} onChange={e => setV({ ...v, name: e.target.value })} />
@@ -143,13 +153,7 @@ function EditSession({ session, onClose }: { session: Session; onClose: () => vo
           <label className="block text-[12px] font-bold text-[#4B5275]">Starts<input type="date" className={`${ui.input} mt-1 w-full`} value={v.startsOn} onChange={e => setV({ ...v, startsOn: e.target.value })} /></label>
           <label className="block text-[12px] font-bold text-[#4B5275]">Ends<input type="date" className={`${ui.input} mt-1 w-full`} value={v.endsOn} onChange={e => setV({ ...v, endsOn: e.target.value })} /></label>
         </div>
-        {error && <p className="mt-3 rounded-[10px] bg-[#FEF3F2] px-4 py-2.5 text-[13px] text-[#B42318]">{error}</p>}
-        <div className="mt-5 flex gap-2">
-          <button type="button" className={ui.primary} onClick={save}>Save</button>
-          <button type="button" className={ui.secondary} onClick={onClose}>Cancel</button>
-        </div>
-      </div>
-    </div>
+    </Dialog>
   )
 }
 
@@ -216,27 +220,32 @@ function MoveIn({ target, onClose }: { target: Session; onClose: () => void }) {
     OUTCOMES.filter(o => p.outcomes[o.key]).map(o => `${o.label} ${p.outcomes[o.key]}`).join(' · ') || 'Nobody to move'
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[#13111E]/30" onClick={onClose}>
-      <div className="h-full w-full max-w-[640px] overflow-y-auto bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()} role="dialog" aria-label={`Move people into ${target.name}`}>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className={ui.label}>Move people in</p>
-            <h3 className="mt-1 text-[18px] font-extrabold text-[#13111E]">Into {target.name}</h3>
-          </div>
-          <button type="button" onClick={onClose} className="text-[13px] font-bold text-[#8A86A8] hover:text-[#13111E]">Close</button>
-        </div>
-
+    <Dialog
+      wide
+      eyebrow="Move people in"
+      title={`Into ${target.name}`}
+      onClose={onClose}
+      footer={
+        done ? (
+          <>
+            <button type="button" className={ui.primary} onClick={() => { setSessionId(target.id); onClose() }}>Open {target.name}</button>
+            <button type="button" className={ui.secondary} onClick={() => { setDone(null); setKind(kind === 'student' ? 'staff' : 'student') }}>Move {kind === 'student' ? labels.staff.toLowerCase() : labels.student.toLowerCase()} too</button>
+          </>
+        ) : (
+          <>
+            <button type="button" className={ui.primary} disabled={busy || !preview?.total} onClick={apply}>{busy ? 'Moving...' : `Move into ${target.name}`}</button>
+            <button type="button" className={ui.secondary} onClick={onClose}>Cancel</button>
+          </>
+        )
+      }
+    >
         {done ? (
-          <div className="mt-6">
+          <div>
             <p className="rounded-[12px] bg-[#ECFDF3] px-4 py-3 text-[13.5px] text-[#027A48]">Done. {summary(done)}.</p>
-            <div className="mt-4 flex gap-2">
-              <button type="button" className={ui.primary} onClick={() => { setSessionId(target.id); onClose() }}>Open {target.name}</button>
-              <button type="button" className={ui.secondary} onClick={() => { setDone(null); setKind(kind === 'student' ? 'staff' : 'student') }}>Move {kind === 'student' ? labels.staff.toLowerCase() : labels.student.toLowerCase()} too</button>
-            </div>
           </div>
         ) : (
           <>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-3">
               <label className="block text-[12px] font-bold text-[#4B5275]">From
                 <select className={`${ui.input} mt-1 w-full`} value={from} onChange={e => setFrom(e.target.value)}>
                   {others.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -298,13 +307,8 @@ function MoveIn({ target, onClose }: { target: Session; onClose: () => void }) {
               {people.length === 0 && from && <p className="text-[13px] text-[#8A86A8]">Nobody active is placed in a {labels.level.toLowerCase()} in that {labels.session.toLowerCase()}.</p>}
             </div>
 
-            <div className="sticky bottom-0 mt-6 flex gap-2 bg-white py-3">
-              <button type="button" className={ui.primary} disabled={busy || !preview?.total} onClick={apply}>{busy ? 'Moving...' : `Move into ${target.name}`}</button>
-              <button type="button" className={ui.secondary} onClick={onClose}>Cancel</button>
-            </div>
           </>
         )}
-      </div>
-    </div>
+    </Dialog>
   )
 }

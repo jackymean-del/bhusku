@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDir } from './DataPage'
+import { Dialog } from './Dialog'
+import { Upload } from './Upload'
 import { download, fieldLabel, mask, plural, toCSV, ui, type Field, type Kind, type Person } from './lib'
 
 const DEFAULT_COLUMNS: Record<Kind, string[]> = {
@@ -9,7 +11,7 @@ const DEFAULT_COLUMNS: Record<Kind, string[]> = {
   staff: ['ref_no', 'full_name', 'designation', 'department', 'email', 'phone', 'status'],
 }
 
-export function People({ kind, onUpload }: { kind: Kind; onUpload: () => void }) {
+export function People({ kind }: { kind: Kind }) {
   const { data, labels, api, reload, sessionId } = useDir()
   const fields = useMemo(() => data.fields?.[kind] || [], [data.fields, kind])
   const [people, setPeople] = useState<Person[] | null>(null)
@@ -21,6 +23,7 @@ export function People({ kind, onUpload }: { kind: Kind; onUpload: () => void })
   const [reveal, setReveal] = useState(false)
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [editing, setEditing] = useState<Person | 'new' | null>(null)
+  const [uploading, setUploading] = useState(false)
   const [moveTo, setMoveTo] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -138,7 +141,7 @@ export function People({ kind, onUpload }: { kind: Kind; onUpload: () => void })
             </button>
           )}
           <button type="button" className={ui.secondary} onClick={exportCSV} disabled={!shown.length}>Export CSV</button>
-          <button type="button" className={ui.secondary} onClick={onUpload}>Upload</button>
+          <button type="button" className={ui.secondary} onClick={() => setUploading(true)}>Bulk upload</button>
           <button type="button" className={ui.primary} onClick={() => setEditing('new')}>Add {kind === 'student' ? 'student' : 'staff member'}</button>
         </div>
       </div>
@@ -178,6 +181,10 @@ export function People({ kind, onUpload }: { kind: Kind; onUpload: () => void })
           <div className="p-10 text-center">
             <p className="text-[14px] font-bold text-[#13111E]">No {kind === 'student' ? labels.student.toLowerCase() : labels.staff.toLowerCase()} yet</p>
             <p className="mt-1 text-[13px] text-[#4B5275]">Upload a spreadsheet, or add them one at a time.</p>
+            <div className="mt-4 flex justify-center gap-2">
+              <button type="button" className={ui.primary} onClick={() => setUploading(true)}>Bulk upload</button>
+              <button type="button" className={ui.secondary} onClick={() => setEditing('new')}>Add one</button>
+            </div>
           </div>
         ) : (
           <table className="w-full min-w-[760px] text-left text-[13px]">
@@ -205,6 +212,12 @@ export function People({ kind, onUpload }: { kind: Kind; onUpload: () => void })
         )}
         {shown.length > 1000 && <p className="border-t border-[#EFEBFF] p-3 text-center text-[12.5px] text-[#8A86A8]">Showing the first 1,000 of {shown.length}. Search or filter to narrow down; Export CSV includes all.</p>}
       </div>
+
+      {uploading && (
+        <Dialog wide eyebrow={kind === 'student' ? labels.student : labels.staff} title={`Bulk upload ${kind === 'student' ? labels.student.toLowerCase() : labels.staff.toLowerCase()}`} onClose={() => setUploading(false)}>
+          <Upload kind={kind} onSaved={load} />
+        </Dialog>
+      )}
 
       {editing && (
         <PersonEditor
@@ -252,16 +265,20 @@ function PersonEditor({ kind, person, onClose, onSaved }: { kind: Kind; person: 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[#13111E]/30" onClick={onClose}>
-      <div className="h-full w-full max-w-[520px] overflow-y-auto bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()} role="dialog" aria-label={person ? 'Edit record' : 'Add record'}>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className={ui.label}>{kind === 'student' ? labels.student : labels.staff}</p>
-            <h3 className="mt-1 text-[18px] font-extrabold text-[#13111E]">{person ? person.fields.full_name : 'New record'}</h3>
-          </div>
-          <button type="button" onClick={onClose} className="text-[13px] font-bold text-[#8A86A8] hover:text-[#13111E]">Close</button>
-        </div>
-        <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
+    <Dialog
+      wide
+      eyebrow={kind === 'student' ? labels.student : labels.staff}
+      title={person ? person.fields.full_name || 'Edit record' : kind === 'student' ? 'Add a student' : 'Add a staff member'}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className={ui.primary} disabled={busy} onClick={save}>{busy ? 'Saving...' : person ? 'Save changes' : 'Add'}</button>
+          <button type="button" className={ui.secondary} onClick={onClose}>Cancel</button>
+          {error && <span className="text-[13px] text-[#B42318]">{error}</span>}
+        </>
+      }
+    >
+        <div className="grid gap-3.5 sm:grid-cols-2">
           {fields.map(f => {
             const id = `f-${f.key}`
             const wide = f.key === 'full_name' || f.key === 'address' || f.key === 'subjects'
@@ -301,12 +318,6 @@ function PersonEditor({ kind, person, onClose, onSaved }: { kind: Kind; person: 
           })}
         </div>
         {!sessionId && <p className="mt-3 text-[12.5px] text-[#8A86A8]">Create a {labels.session.toLowerCase()} to set {labels.level.toLowerCase()}, {labels.section.toLowerCase()} and roll number.</p>}
-        {error && <p className="mt-4 rounded-[10px] bg-[#FEF3F2] px-4 py-2.5 text-[13px] text-[#B42318]">{error}</p>}
-        <div className="mt-6 flex gap-2">
-          <button type="button" className={ui.primary} disabled={busy} onClick={save}>{busy ? 'Saving...' : 'Save'}</button>
-          <button type="button" className={ui.secondary} onClick={onClose}>Cancel</button>
-        </div>
-      </div>
-    </div>
+    </Dialog>
   )
 }

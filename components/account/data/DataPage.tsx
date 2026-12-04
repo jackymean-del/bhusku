@@ -12,7 +12,6 @@ import { labelsOf, plural, ui, type Labels, type Overview } from './lib'
 import { People } from './People'
 import { Structure } from './Structure'
 import { Sessions } from './Sessions'
-import { Upload } from './Upload'
 import { Sharing } from './Sharing'
 import { Activity } from './Activity'
 
@@ -25,7 +24,7 @@ export function useDir() {
   return c
 }
 
-type View = 'student' | 'staff' | 'structure' | 'sessions' | 'upload' | 'sharing' | 'activity'
+type View = 'student' | 'staff' | 'structure' | 'sessions' | 'sharing' | 'activity'
 
 export function DataPage() {
   const { api } = useEdu()
@@ -71,7 +70,6 @@ export function DataPage() {
     ['staff', labels.staff],
     ['structure', `${plural(labels.level)} & ${plural(labels.section).toLowerCase()}`],
     ['sessions', plural(labels.session)],
-    ['upload', 'Upload'],
     ['sharing', 'App access'],
     ['activity', 'Activity'],
   ]
@@ -135,13 +133,11 @@ export function DataPage() {
 
         <div className="mt-6">
           {view === 'student' || view === 'staff' ? (
-            <People key={view} kind={view} onUpload={() => setView('upload')} />
+            <People key={view} kind={view} />
           ) : view === 'structure' ? (
             <Structure />
           ) : view === 'sessions' ? (
             <Sessions />
-          ) : view === 'upload' ? (
-            <Upload />
           ) : view === 'sharing' ? (
             <Sharing />
           ) : (

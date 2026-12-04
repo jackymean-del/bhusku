@@ -15,9 +15,9 @@ const CHUNK = 1000
 
 type Result = { added: number; updated: number; skipped: number; errors: { row: number; message: string }[] }
 
-export function Upload() {
+/** Bulk upload for one kind of record, shown inside its list. onSaved runs after rows are saved. */
+export function Upload({ kind, onSaved }: { kind: Kind; onSaved?: () => void }) {
   const { data, labels, api, reload, sessionId } = useDir()
-  const [kind, setKind] = useState<Kind>('student')
   const [fileName, setFileName] = useState('')
   const [table, setTable] = useState<string[][] | null>(null)
   const [map, setMap] = useState<string[]>([])
@@ -44,10 +44,6 @@ export function Upload() {
     }
   }
 
-  const changeKind = (k: Kind) => {
-    setKind(k)
-    if (table) setMap(table[0].map(h => matchColumn(data.fields?.[k] || [], k, h, labels)))
-  }
 
   const template = () => {
     const keys = kind === 'student'
@@ -90,6 +86,7 @@ export function Upload() {
       setResult(total)
       setTable(null)
       await reload()
+      onSaved?.()
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The upload did not finish.')
       if (total.added + total.updated) setResult(total)
@@ -102,13 +99,6 @@ export function Upload() {
   return (
     <div>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="block text-[12px] font-bold text-[#4B5275]">
-          Upload
-          <select className={`${ui.input} mt-1 block`} value={kind} onChange={e => changeKind(e.target.value as Kind)}>
-            <option value="student">{labels.student}</option>
-            <option value="staff">{labels.staff}</option>
-          </select>
-        </label>
         <label className={`${ui.primary} cursor-pointer`}>
           Choose Excel or CSV file
           <input type="file" accept=".xlsx,.xlsm,.csv,text/csv" className="hidden" onChange={e => { pick(e.target.files?.[0]); e.target.value = '' }} />
