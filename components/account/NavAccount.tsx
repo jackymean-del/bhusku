@@ -145,7 +145,7 @@ export function NavPill() {
     <>
       {isSignedIn && (
         <span className="mr-2">
-          <MyAppsButton />
+          <MyAppsButton href="/account" />
         </span>
       )}
       {showPill && (
