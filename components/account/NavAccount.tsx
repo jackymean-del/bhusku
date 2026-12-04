@@ -11,6 +11,7 @@ import { useAuth, UserButton } from '@clerk/react'
 import { BhuskuMark } from '@/components/Logo'
 import { PRODUCTS } from '@/lib/site'
 import { useEdu } from './EduGate'
+import { MyAppsButton } from './MyAppsButton'
 
 function AppsMenu() {
   const [open, setOpen] = useState(false)
@@ -128,6 +129,7 @@ export function NavAccount() {
  */
 export function NavPill() {
   const { status } = useEdu()
+  const { isSignedIn } = useAuth()
   const pill =
     status?.source === 'team'
       ? { href: '/account?tab=owner', label: 'Owner panel' }
@@ -136,9 +138,21 @@ export function NavPill() {
         : status?.source === 'trial'
           ? { href: '/account#edu-plan', label: 'Upgrade to edU pack' }
           : { href: '/#edu-pack', label: 'Get edU pack' }
+  // Signed in: the same "My apps" button as in every app, and the plan pill
+  // beside it when it says something else.
+  const showPill = !isSignedIn || pill.label !== 'My apps'
   return (
-    <a href={pill.href} className="mr-3 hidden no-underline sm:block">
-      <span className="block rounded-full bg-[#13111E] px-[18px] py-2 text-[13px] font-semibold text-white">{pill.label}</span>
-    </a>
+    <>
+      {isSignedIn && (
+        <span className="mr-2">
+          <MyAppsButton />
+        </span>
+      )}
+      {showPill && (
+        <a href={pill.href} className="mr-3 hidden no-underline sm:block">
+          <span className="block rounded-full bg-[#13111E] px-[18px] py-2 text-[13px] font-semibold text-white">{pill.label}</span>
+        </a>
+      )}
+    </>
   )
 }
