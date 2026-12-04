@@ -101,11 +101,11 @@ export function NavAccount() {
           {team ? (
             <UserButton.MenuItems>
               <UserButton.Link label="Owner panel" href="/account?tab=owner" labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>★</span>} />
-              <UserButton.Link label="Your apps and plan" href="/account" labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>▦</span>} />
+              <UserButton.Link label="My apps and plan" href="/account" labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>▦</span>} />
             </UserButton.MenuItems>
           ) : (
             <UserButton.MenuItems>
-              <UserButton.Link label="Your apps and plan" href="/account" labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>▦</span>} />
+              <UserButton.Link label="My apps and plan" href="/account" labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>▦</span>} />
             </UserButton.MenuItems>
           )}
         </UserButton>
@@ -132,7 +132,7 @@ export function NavPill() {
     status?.source === 'team'
       ? { href: '/account?tab=owner', label: 'Owner panel' }
       : status?.active && (status.source === 'owner' || status.source === 'member')
-        ? { href: '/account', label: 'Your apps' }
+        ? { href: '/account', label: 'My apps' }
         : status?.source === 'trial'
           ? { href: '/account#edu-plan', label: 'Upgrade to edU pack' }
           : { href: '/#edu-pack', label: 'Get edU pack' }
