@@ -1,0 +1,312 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useDir } from './DataPage'
+import { download, fieldLabel, mask, plural, toCSV, ui, type Field, type Kind, type Person } from './lib'
+
+const DEFAULT_COLUMNS: Record<Kind, string[]> = {
+  student: ['ref_no', 'full_name', 'level', 'section', 'roll_no', 'guardian1_name', 'guardian1_phone', 'status'],
+  staff: ['ref_no', 'full_name', 'designation', 'department', 'email', 'phone', 'status'],
+}
+
+export function People({ kind, onUpload }: { kind: Kind; onUpload: () => void }) {
+  const { data, labels, api, reload, sessionId } = useDir()
+  const fields = useMemo(() => data.fields?.[kind] || [], [data.fields, kind])
+  const [people, setPeople] = useState<Person[] | null>(null)
+  const [error, setError] = useState('')
+  const [q, setQ] = useState('')
+  const [level, setLevel] = useState('')
+  const [section, setSection] = useState('')
+  const [status, setStatus] = useState('active')
+  const [reveal, setReveal] = useState(false)
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [editing, setEditing] = useState<Person | 'new' | null>(null)
+  const [moveTo, setMoveTo] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    try {
+      const r = await api(`/dir/people?kind=${kind}${sessionId ? `&session=${sessionId}` : ''}`)
+      setPeople(r.people)
+      setError('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Records did not load.')
+    }
+  }, [api, kind, sessionId])
+
+  useEffect(() => {
+    setPicked(new Set())
+    load()
+  }, [load])
+
+  const levels = data.levels || []
+  const sections = (data.sections || []).filter(s => s.sessionId === sessionId)
+  const columns = DEFAULT_COLUMNS[kind].map(k => fields.find(f => f.key === k)).filter((f): f is Field => !!f)
+
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    return (people || []).filter(p => {
+      if (status && (p.fields.status || 'active') !== status) return false
+      if (level && p.levelId !== level) return false
+      if (section && p.sectionId !== section) return false
+      if (needle && !Object.values(p.fields).some(v => v.toLowerCase().includes(needle))) return false
+      return true
+    })
+  }, [people, q, level, section, status])
+
+  const togglePick = (id: string) =>
+    setPicked(s => {
+      const n = new Set(s)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
+      return n
+    })
+  const allPicked = shown.length > 0 && shown.every(p => picked.has(p.id))
+
+  const exportCSV = () => {
+    const keys = fields.map(f => f.key)
+    const rows = [fields.map(f => fieldLabel(f, labels)), ...shown.map(p => keys.map(k => p.fields[k] || ''))]
+    download(`${kind === 'student' ? 'students' : 'staff'}-${new Date().toISOString().slice(0, 10)}.csv`, toCSV(rows))
+  }
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true)
+    setError('')
+    try {
+      await fn()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'That did not work.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const move = () =>
+    run(async () => {
+      const [lv, sec] = moveTo.split('|')
+      await api('/dir/placements/move', { method: 'POST', body: JSON.stringify({ sessionId, personIds: [...picked], levelId: lv, sectionId: sec || '' }) })
+      setPicked(new Set())
+      setMoveTo('')
+      await Promise.all([load(), reload()])
+    })
+
+  const remove = () =>
+    run(async () => {
+      if (!window.confirm(`Delete ${picked.size} record${picked.size === 1 ? '' : 's'} for good? They are removed from every session and every app that reads the directory. This cannot be undone.`)) return
+      await api('/dir/people/remove', { method: 'POST', body: JSON.stringify({ ids: [...picked] }) })
+      setPicked(new Set())
+      await Promise.all([load(), reload()])
+    })
+
+  const cell = (p: Person, f: Field) => {
+    const v = p.fields[f.key] || ''
+    if (!v) return <span className="text-[#C9C5DE]">-</span>
+    if (f.sensitive && !reveal) return <span className="text-[#8A86A8]">{mask(v)}</span>
+    if (f.key === 'status' && v !== 'active') return <span className="rounded-full bg-[#F2F4F7] px-2 py-0.5 text-[11.5px] font-bold text-[#344054]">{v === 'left' ? 'Left' : 'Graduated'}</span>
+    if (f.key === 'status') return <span className="text-[12.5px] text-[#027A48]">Active</span>
+    return v
+  }
+
+  if (fields.length === 0) return <p className="text-[13.5px] text-[#4B5275]">No fields are available here.</p>
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-2">
+        <input className={`${ui.input} w-[220px]`} placeholder="Search" value={q} onChange={e => setQ(e.target.value)} aria-label="Search" />
+        {levels.length > 0 && (
+          <select className={ui.input} value={level} onChange={e => { setLevel(e.target.value); setSection('') }} aria-label={labels.level}>
+            <option value="">All {plural(labels.level).toLowerCase()}</option>
+            {levels.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </select>
+        )}
+        {level && sections.some(s => s.levelId === level) && (
+          <select className={ui.input} value={section} onChange={e => setSection(e.target.value)} aria-label={labels.section}>
+            <option value="">All {plural(labels.section).toLowerCase()}</option>
+            {sections.filter(s => s.levelId === level).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        )}
+        <select className={ui.input} value={status} onChange={e => setStatus(e.target.value)} aria-label="Status">
+          <option value="active">Active</option>
+          <option value="left">Left</option>
+          <option value="graduated">Graduated</option>
+          <option value="">All</option>
+        </select>
+        <div className="ml-auto flex flex-wrap gap-2">
+          {fields.some(f => f.sensitive) && (
+            <button type="button" className={ui.secondary} onClick={() => setReveal(r => !r)}>
+              {reveal ? 'Hide personal details' : 'Show personal details'}
+            </button>
+          )}
+          <button type="button" className={ui.secondary} onClick={exportCSV} disabled={!shown.length}>Export CSV</button>
+          <button type="button" className={ui.secondary} onClick={onUpload}>Upload</button>
+          <button type="button" className={ui.primary} onClick={() => setEditing('new')}>Add {kind === 'student' ? 'student' : 'staff member'}</button>
+        </div>
+      </div>
+
+      {picked.size > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[12px] bg-[#F8F6FF] px-4 py-2.5">
+          <span className="text-[13px] font-bold text-[#13111E]">{picked.size} selected</span>
+          {sessionId && levels.length > 0 && (
+            <>
+              <select className={ui.input} value={moveTo} onChange={e => setMoveTo(e.target.value)} aria-label="Move to">
+                <option value="">Move to...</option>
+                {levels.map(l => {
+                  const secs = sections.filter(s => s.levelId === l.id)
+                  return secs.length ? (
+                    <optgroup key={l.id} label={l.name}>
+                      {secs.map(s => <option key={s.id} value={`${l.id}|${s.id}`}>{l.name} {s.name}</option>)}
+                    </optgroup>
+                  ) : (
+                    <option key={l.id} value={`${l.id}|`}>{l.name}</option>
+                  )
+                })}
+              </select>
+              <button type="button" className={ui.primary} disabled={!moveTo || busy} onClick={move}>Move</button>
+            </>
+          )}
+          <button type="button" className={ui.danger} disabled={busy} onClick={remove}>Delete</button>
+          <button type="button" className="text-[12.5px] font-semibold text-[#8A86A8]" onClick={() => setPicked(new Set())}>Clear</button>
+        </div>
+      )}
+
+      {error && <p className="mt-3 rounded-[10px] bg-[#FEF3F2] px-4 py-2.5 text-[13px] text-[#B42318]">{error}</p>}
+
+      <div className={`${ui.card} mt-4 overflow-x-auto`}>
+        {people === null ? (
+          <p className="p-8 text-center text-[13px] text-[#9A95BC]">Loading...</p>
+        ) : people.length === 0 ? (
+          <div className="p-10 text-center">
+            <p className="text-[14px] font-bold text-[#13111E]">No {kind === 'student' ? labels.student.toLowerCase() : labels.staff.toLowerCase()} yet</p>
+            <p className="mt-1 text-[13px] text-[#4B5275]">Upload a spreadsheet, or add them one at a time.</p>
+          </div>
+        ) : (
+          <table className="w-full min-w-[760px] text-left text-[13px]">
+            <thead>
+              <tr className="border-b border-[#EFEBFF] text-[11px] font-bold uppercase tracking-[0.08em] text-[#9A95BC]">
+                <th className="w-10 px-4 py-3">
+                  <input type="checkbox" aria-label="Select all" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(shown.map(p => p.id)))} />
+                </th>
+                {columns.map(f => <th key={f.key} className="px-3 py-3">{fieldLabel(f, labels)}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.slice(0, 1000).map(p => (
+                <tr key={p.id} className="cursor-pointer border-b border-[#F5F3FF] last:border-0 hover:bg-[#FBFAFF]" onClick={() => setEditing(p)}>
+                  <td className="px-4 py-2.5" onClick={e => e.stopPropagation()}>
+                    <input type="checkbox" aria-label={`Select ${p.fields.full_name}`} checked={picked.has(p.id)} onChange={() => togglePick(p.id)} />
+                  </td>
+                  {columns.map(f => (
+                    <td key={f.key} className={`px-3 py-2.5 ${f.key === 'full_name' ? 'font-bold text-[#13111E]' : 'text-[#4B5275]'}`}>{cell(p, f)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {shown.length > 1000 && <p className="border-t border-[#EFEBFF] p-3 text-center text-[12.5px] text-[#8A86A8]">Showing the first 1,000 of {shown.length}. Search or filter to narrow down; Export CSV includes all.</p>}
+      </div>
+
+      {editing && (
+        <PersonEditor
+          kind={kind}
+          person={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+          onSaved={async () => {
+            setEditing(null)
+            await Promise.all([load(), reload()])
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+function PersonEditor({ kind, person, onClose, onSaved }: { kind: Kind; person: Person | null; onClose: () => void; onSaved: () => void }) {
+  const { data, labels, api, sessionId } = useDir()
+  const fields = data.fields?.[kind] || []
+  const [values, setValues] = useState<Record<string, string>>(() => ({ ...(person?.fields || {}) }))
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const set = (k: string, v: string) => setValues(s => ({ ...s, [k]: v }))
+  const levelNames = (data.levels || []).map(l => l.name)
+  const levelId = (data.levels || []).find(l => l.name === values.level)?.id
+  const sectionNames = (data.sections || []).filter(s => s.sessionId === sessionId && s.levelId === levelId).map(s => s.name)
+
+  const save = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      if (person) {
+        const changed: Record<string, string> = {}
+        for (const f of fields) if ((values[f.key] || '') !== (person.fields[f.key] || '')) changed[f.key] = values[f.key] || ''
+        if (Object.keys(changed).length) await api(`/dir/people/${person.id}`, { method: 'PUT', body: JSON.stringify({ sessionId, fields: changed }) })
+      } else {
+        const r = await api('/dir/people/import', { method: 'POST', body: JSON.stringify({ kind, sessionId, rows: [values], source: 'added by hand' }) })
+        if (r.errors?.length) throw new Error(r.errors[0].message)
+      }
+      onSaved()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save.')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-[#13111E]/30" onClick={onClose}>
+      <div className="h-full w-full max-w-[520px] overflow-y-auto bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()} role="dialog" aria-label={person ? 'Edit record' : 'Add record'}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className={ui.label}>{kind === 'student' ? labels.student : labels.staff}</p>
+            <h3 className="mt-1 text-[18px] font-extrabold text-[#13111E]">{person ? person.fields.full_name : 'New record'}</h3>
+          </div>
+          <button type="button" onClick={onClose} className="text-[13px] font-bold text-[#8A86A8] hover:text-[#13111E]">Close</button>
+        </div>
+        <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
+          {fields.map(f => {
+            const id = `f-${f.key}`
+            const wide = f.key === 'full_name' || f.key === 'address' || f.key === 'subjects'
+            const list = f.key === 'level' ? levelNames : f.key === 'section' ? sectionNames : null
+            return (
+              <label key={f.key} htmlFor={id} className={`block ${wide ? 'sm:col-span-2' : ''}`}>
+                <span className="text-[12px] font-bold text-[#4B5275]">
+                  {fieldLabel(f, labels)}
+                  {(f.key === 'ref_no' || f.key === 'full_name') && !person ? ' *' : ''}
+                  {f.sensitive ? <span className="ml-1 font-semibold text-[#B3A9D9]">(personal)</span> : null}
+                </span>
+                {f.type === 'choice' ? (
+                  <select id={id} className={`${ui.input} mt-1 w-full`} value={values[f.key] || ''} onChange={e => set(f.key, e.target.value)}>
+                    <option value="">-</option>
+                    {f.choices?.map(c => <option key={c} value={c}>{f.key === 'status' ? c[0].toUpperCase() + c.slice(1) : c}</option>)}
+                  </select>
+                ) : (
+                  <>
+                    <input
+                      id={id}
+                      className={`${ui.input} mt-1 w-full`}
+                      type={f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'phone' ? 'tel' : 'text'}
+                      value={values[f.key] || ''}
+                      list={list ? `${id}-list` : undefined}
+                      disabled={f.placement && !sessionId}
+                      onChange={e => set(f.key, e.target.value)}
+                    />
+                    {list && (
+                      <datalist id={`${id}-list`}>
+                        {list.map(n => <option key={n} value={n} />)}
+                      </datalist>
+                    )}
+                  </>
+                )}
+              </label>
+            )
+          })}
+        </div>
+        {!sessionId && <p className="mt-3 text-[12.5px] text-[#8A86A8]">Create a {labels.session.toLowerCase()} to set {labels.level.toLowerCase()}, {labels.section.toLowerCase()} and roll number.</p>}
+        {error && <p className="mt-4 rounded-[10px] bg-[#FEF3F2] px-4 py-2.5 text-[13px] text-[#B42318]">{error}</p>}
+        <div className="mt-6 flex gap-2">
+          <button type="button" className={ui.primary} disabled={busy} onClick={save}>{busy ? 'Saving...' : 'Save'}</button>
+          <button type="button" className={ui.secondary} onClick={onClose}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  )
+}
