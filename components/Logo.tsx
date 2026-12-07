@@ -1,35 +1,24 @@
 /**
- * bhusku family mark - the "Fader U", built on the golden circle.
+ * bhusku family mark - the curl.
  *
- * Same identity as schedU's SchedULogo (a U whose asymmetric stem also reads as
- * a `b`, with a gold "fader knob" riding the right stem) - per the brand system
- * one mark carries the whole family. This is that mark, reconstructed so every
- * dimension is a φ-power of ONE radius. Nothing here is eyeballed.
+ * A lowercase b drawn in one hand-made line: the stem comes down, sweeps
+ * round into the bowl and curls back in on itself. One line, no lifts,
+ * the way a person writes it. White on the brand purple tile.
  *
- *   φ = 1.618…      ρ = 20  (the bowl's centre-line radius, the master unit)
- *
- *   Golden-circle progression - one radius generates the whole glyph:
- *     enclosing circle   ρ·φ   = 32.36   (bounds the mark)
- *     bowl               ρ     = 20      (a TRUE semicircle; chord = diameter)
- *     stroke width       ρ/φ   = 12.36
- *     gold knob radius   ρ/φ²  =  7.64
- *
- *   Balance (viewBox 100×100, every number is a % of the tile):
- *     • Stems are the two vertical TANGENTS to the bowl circle (x = 50 ± ρ).
- *     • Long left stem : short right stem = ρ·φ : ρ = φ : 1 - the asymmetry
- *       that makes the glyph read as both U and b.
- *     • Knob centre shares the left-stem's top height (y = 21.64); it rides the
- *       right-stem axis (x = 70). The entrance slides it down that track.
+ * Small sizes get a heavier line so the curl stays open at favicon scale.
  */
 import type { CSSProperties } from 'react'
 
 interface MarkProps {
   size?: number
-  /** Play the draw-on + knob-slide entrance once on mount. */
+  /** Draw the curl in once on mount. */
   animate?: boolean
   className?: string
   style?: CSSProperties
 }
+
+/** The curl: stem, bowl, and the line turning back inside it. */
+export const CURL = 'M31 21 C28.5 39 28 56 33.5 67 C39 77.5 48.5 80.5 56.5 80.5 C68.5 80.5 76.5 72.5 76.5 61 C76.5 50.5 70 43 61.5 43 C54.5 43 49.5 48 49.5 55 C49.5 59 51 62 53.5 65'
 
 export function BhuskuMark({ size = 34, animate = false, className = '', style }: MarkProps) {
   return (
@@ -39,26 +28,22 @@ export function BhuskuMark({ size = 34, animate = false, className = '', style }
       aria-hidden="true"
     >
       <svg viewBox="0 0 100 100" width={size} height={size} className={animate ? 'bm-animate' : undefined}>
-        {/* The U (which is also a b): vertical tangents + true semicircular bowl,
-            stroke = ρ/φ. Left stem ρ·φ tall, right stem ρ tall. */}
         <path
           className="bm-u"
-          d="M30 21.64 V54 A20 20 0 0 0 70 54 V34"
+          d={CURL}
           pathLength={100}
           fill="none"
           stroke="#FFFFFF"
-          strokeWidth={12.36}
+          strokeWidth={size < 24 ? 13 : size < 48 ? 11.5 : 10.5}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* The gold fader knob - radius ρ/φ², on the right-stem axis */}
-        <circle className="bm-knob" cx={70} cy={21.64} r={7.64} fill="#D4920E" />
       </svg>
     </span>
   )
 }
 
-/** Mark + "bhusku" wordmark lockup. `hover` adds the interactive fader nudge. */
+/** Mark + "bhusku" wordmark lockup. `hover` lifts the tile a little. */
 export function BhuskuLockup({
   size = 32,
   animate = false,
