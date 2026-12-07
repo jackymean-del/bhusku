@@ -297,7 +297,7 @@ function PersonEditor({ kind, person, onClose, onSaved }: { kind: Kind; person: 
             const wide = f.key === 'full_name' || f.type === 'paragraph' || f.type === 'multiselect' || f.type === 'radio' || f.type === 'list' || f.key === 'address'
             const list = f.key === 'level' ? levelNames : f.key === 'section' ? sectionNames : undefined
             const auto = f.key === 'ref_no' && !person && rule?.mode === 'auto'
-            const required = !person && !f.placement && (f.required || f.key === 'full_name' || (f.key === 'ref_no' && !auto))
+            const required = !person && !f.placement && (f.key === 'ref_no' ? !auto : f.required || f.key === 'full_name')
             return (
               <div key={f.key} className={wide ? 'sm:col-span-2' : ''}>
                 <label htmlFor={id} className="text-[12px] font-bold text-[#4B5275]">
