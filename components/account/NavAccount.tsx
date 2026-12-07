@@ -14,7 +14,8 @@ import { PRODUCTS } from '@/lib/site'
 import { useEdu } from './EduGate'
 import { MyAppsButton } from './MyAppsButton'
 
-function AppsMenu() {
+/** The apps grid. Sits at the left of the nav, before the wordmark. */
+export function AppsMenu({ align = 'left' }: { align?: 'left' | 'right' } = {}) {
   const [open, setOpen] = useState(false)
   const { openApp } = useEdu()
   const ref = useRef<HTMLDivElement>(null)
@@ -45,7 +46,7 @@ function AppsMenu() {
         </svg>
       </button>
       {open && (
-        <div className="absolute right-0 top-12 w-[320px] rounded-[18px] border border-[#EFEBFF] bg-white p-4 shadow-[0_20px_60px_-20px_rgba(19,17,30,0.35)]">
+        <div className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} top-12 z-[210] w-[320px] rounded-[18px] border border-[#EFEBFF] bg-white p-4 shadow-[0_20px_60px_-20px_rgba(19,17,30,0.35)]`}>
           <div className="grid grid-cols-3 gap-1">
             {PRODUCTS.map(p => {
               const tile = (
@@ -95,7 +96,6 @@ export function NavAccount() {
   const team = useEdu().status?.source === 'team'
   return (
     <div className="flex items-center gap-2">
-      <AppsMenu />
       {!isLoaded ? (
         <span className="h-9 w-9 rounded-full bg-[#F1EEFF]" aria-hidden="true" />
       ) : isSignedIn ? (

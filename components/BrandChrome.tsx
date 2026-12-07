@@ -6,8 +6,8 @@
  */
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { BhuskuMark } from '@/components/Logo'
-import { NavAccount, NavLinks, NavPill } from '@/components/account/NavAccount'
+import { BhuskuWordmark } from '@/components/Logo'
+import { AppsMenu, NavAccount, NavLinks, NavPill } from '@/components/account/NavAccount'
 import { BRAND, PRODUCTS } from '@/lib/site'
 
 const LEGAL = [
@@ -18,23 +18,14 @@ const LEGAL = [
   { label: 'Contact', href: '/contact' },
 ]
 
-function Wordmark() {
-  // Lowercase "bhusku" in Plus Jakarta 800 - the family typographic mark.
-  return (
-    <span className="text-[19px] font-extrabold lowercase tracking-[-0.4px] text-[#13111E]">
-      bhusku
-    </span>
-  )
-}
-
 export function BrandChrome({ children, footer = true }: { children: ReactNode; footer?: boolean }) {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#13111E]">
       {/* Nav */}
-      <nav className="sticky top-0 z-[200] flex h-[58px] items-center border-b border-[#F0EDFF] bg-white/95 px-6 backdrop-blur-sm sm:px-12">
-        <Link href="/" className="bm-hover flex shrink-0 items-center gap-2.5 no-underline">
-          <BhuskuMark size={32} animate />
-          <Wordmark />
+      <nav className="sticky top-0 z-[200] flex h-[58px] items-center border-b border-[#F0EDFF] bg-white/95 px-3 backdrop-blur-sm sm:px-8">
+        <AppsMenu />
+        <Link href="/" aria-label="bhusku home" className="ml-2 flex shrink-0 items-center no-underline">
+          <BhuskuWordmark size={24} animate />
         </Link>
         <div className="flex-1" />
         <NavLinks />
@@ -49,10 +40,7 @@ export function BrandChrome({ children, footer = true }: { children: ReactNode; 
       <footer className="border-t border-[#F0EDFF] bg-[#FAF9F5] px-6 py-10 sm:px-12">
         <div className="mx-auto flex max-w-[1100px] flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-[320px]">
-            <div className="flex items-center gap-2.5">
-              <BhuskuMark size={28} />
-              <Wordmark />
-            </div>
+            <BhuskuWordmark size={22} />
             <p className="mt-2 text-[13px] leading-[1.7] text-[#6B6785]">{BRAND.tagline}</p>
             <a href={`mailto:${BRAND.email}`} className="mt-2 inline-block text-[13px] font-medium text-[#7C6FE0] no-underline">
               {BRAND.email}
