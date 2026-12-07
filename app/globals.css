@@ -98,6 +98,15 @@ select, input[type="checkbox"], input[type="radio"] { cursor: pointer; }
   outline-offset: 1px;
   border-radius: 4px;
 }
+/* Fields: one soft glow instead of a second ring on top of the border. */
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: #A99EF0 !important;
+  box-shadow: 0 0 0 4px rgba(124, 111, 224, 0.14);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
 ::selection { background: #EDE9FF; color: #2A2363; }
 * { scrollbar-width: thin; scrollbar-color: #C9C3EE transparent; }
 *::-webkit-scrollbar { width: 8px; height: 8px; }
