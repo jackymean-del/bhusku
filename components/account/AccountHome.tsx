@@ -22,38 +22,24 @@ import { APP_NAMES, KINDS, labelsOf, notSharedTotal, plural, type Overview } fro
 type Tab = 'home' | 'data' | 'plan' | 'owner' | 'settings'
 type DirView = 'student' | 'staff' | 'apps' | 'sessions' | 'sharing'
 
-// Each app's colour and glyph, so the apps are told apart at a glance.
-const LOOK: Record<string, { color: string; soft: string; glyph: ReactNode; line: string }> = {
-  schedU: {
-    color: '#685DBC',
-    soft: '#F1EEFF',
-    line: 'Timetables, substitutions and workload',
-    glyph: <path d="M5 7h14M5 7v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7M5 7V6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v1M9 3v4M15 3v4M8.5 11h2M13.5 11h2M8.5 15h2" />,
-  },
-  formU: {
-    color: '#0E9384',
-    soft: '#E6F6F4',
-    line: 'Forms, responses and approvals',
-    glyph: <path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 3v4h4M9 12h6M9 16h4" />,
-  },
-  revU: {
-    color: '#C27803',
-    soft: '#FEF6E7',
-    line: 'Assessments, marks and progress reports',
-    glyph: <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />,
-  },
-  execU: {
-    color: '#2E6FD8',
-    soft: '#EAF1FD',
-    line: 'Daily work planning for teams',
-    glyph: <path d="m5 7 2 2 3-3M5 14l2 2 3-3M13 8h6M13 15h6" />,
-  },
-  docU: {
-    color: '#98A2B3',
-    soft: '#F2F4F7',
-    line: 'Documents, organised and under control',
-    glyph: <path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />,
-  },
+// What each app is for, in a line. A new app without a line here shows its tagline.
+const LINES: Record<string, string> = {
+  schedU: 'Timetables, substitutions and workload',
+  formU: 'Forms, responses and approvals',
+  revU: 'Assessments, marks and progress reports',
+  execU: 'Daily work planning for teams',
+  docU: 'Documents, organised and under control',
+}
+const lineOf = (p: { name: string; tagline?: string }) => LINES[p.name] || p.tagline || ''
+
+/** An app's name set as its logo: the base in ink, the U in the family purple. */
+function AppName({ base, size, dark = false, muted = false }: { base: string; size: number; dark?: boolean; muted?: boolean }) {
+  return (
+    <span className="font-black leading-none" style={{ fontSize: size, letterSpacing: `${-size * 0.035}px` }}>
+      <span className={dark ? 'text-white' : muted ? 'text-[#9A95BC]' : 'text-[#13111E]'}>{base}</span>
+      <span className={dark ? 'text-[#B3A9FF]' : muted ? 'text-[#C9C3E6]' : 'text-[#7C6FE0]'}>U</span>
+    </span>
+  )
 }
 
 function Icon({ children, size = 20, className = '' }: { children: ReactNode; size?: number; className?: string }) {
@@ -114,68 +100,25 @@ function ago(at: string) {
   return d < 7 ? `${d} d ago` : day(at)
 }
 
-// The hero's picture: the directory at the centre, the apps around it, and
-// records travelling both ways along the links. Pure SVG, drawn on load.
-const HUB = { x: 177, y: 95 }
-const ART_APPS = [
-  { name: 'schedU', x: 48, y: 46 },
-  { name: 'formU', x: 290, y: 32 },
-  { name: 'revU', x: 70, y: 158 },
-  { name: 'execU', x: 300, y: 146 },
-]
-const DUST = [
-  { x: 120, y: 18 }, { x: 236, y: 172 }, { x: 16, y: 108 }, { x: 330, y: 88 }, { x: 150, y: 168 }, { x: 246, y: 58 }, { x: 104, y: 98 },
-]
-const DUST_LINKS: [number, number][] = [[0, 5], [5, 3], [2, 6], [6, 4], [4, 1], [1, 3], [0, 6]]
-
+// The hero's picture: the bhusku mark alone, writing itself in, with quiet
+// rings turning round it. Nothing in it names an app, so it never needs
+// redrawing when one is added.
 function HeroArt() {
   return (
-    <div className="relative hidden h-[190px] w-[340px] shrink-0 md:block" aria-hidden="true">
-      <svg viewBox="0 0 340 190" className="absolute inset-0 h-full w-full overflow-visible">
-        {DUST_LINKS.map(([a, b], i) => (
-          <line key={'d' + i} className="net-line" x1={DUST[a].x} y1={DUST[a].y} x2={DUST[b].x} y2={DUST[b].y} stroke="#B3A9FF" strokeOpacity={0.18} strokeWidth={1} pathLength={1} style={{ animationDelay: `${i * 60}ms` }} />
-        ))}
-        {DUST.map((d, i) => (
-          <circle key={'n' + i} className="net-node" cx={d.x} cy={d.y} r={2.2} fill="#B3A9FF" fillOpacity={0.5} style={{ animationDelay: `${400 + i * 50}ms` }} />
-        ))}
-        {ART_APPS.map((a, i) => (
-          <line key={a.name} className="net-line" x1={HUB.x} y1={HUB.y} x2={a.x} y2={a.y} stroke={LOOK[a.name].color} strokeOpacity={0.75} strokeWidth={1.6} strokeDasharray="1" pathLength={1} style={{ animationDelay: `${300 + i * 120}ms` }} />
-        ))}
-        <circle cx={HUB.x} cy={HUB.y} r={44} fill="#7C6FE0" fillOpacity={0.12} className="net-node pulse" />
-        <g className="motion-reduce:hidden">
-          {ART_APPS.map((a, i) => {
-            const out = `M${HUB.x},${HUB.y} L${a.x},${a.y}`
-            const back = `M${a.x},${a.y} L${HUB.x},${HUB.y}`
-            return (
-              <g key={a.name}>
-                <circle r={2.6} fill="#FFFFFF">
-                  <animateMotion dur="2.8s" begin={`${1.4 + i * 0.5}s`} repeatCount="indefinite" path={out} />
-                </circle>
-                <circle r={2.6} fill="#F5B83D">
-                  <animateMotion dur="2.8s" begin={`${2.8 + i * 0.5}s`} repeatCount="indefinite" path={back} />
-                </circle>
-              </g>
-            )
-          })}
+    <div className="relative hidden h-[200px] w-[260px] shrink-0 md:block" aria-hidden="true">
+      <svg viewBox="0 0 260 200" className="absolute inset-0 h-full w-full overflow-visible">
+        <g className="hero-spin" style={{ transformOrigin: '130px 100px' }}>
+          <circle cx={130} cy={100} r={92} fill="none" stroke="#B3A9FF" strokeOpacity={0.16} strokeWidth={1} strokeDasharray="2 7" />
+          <circle cx={222} cy={100} r={3} fill="#B3A9FF" fillOpacity={0.7} />
         </g>
+        <g className="hero-spin-rev" style={{ transformOrigin: '130px 100px' }}>
+          <circle cx={130} cy={100} r={66} fill="none" stroke="#B3A9FF" strokeOpacity={0.24} strokeWidth={1} />
+          <circle cx={130} cy={34} r={3.5} fill="#F5B83D" />
+        </g>
+        <circle cx={130} cy={100} r={46} fill="#7C6FE0" fillOpacity={0.18} className="net-node pulse" />
       </svg>
-      {ART_APPS.map((a, i) => {
-        const look = LOOK[a.name]
-        return (
-          <span
-            key={a.name}
-            className="net-node absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[12px] text-white shadow-[0_8px_20px_-6px_rgba(0,0,0,0.5)] ring-1 ring-white/20"
-            style={{ left: `${(a.x / 340) * 100}%`, top: `${(a.y / 190) * 100}%`, background: look.color, animationDelay: `${700 + i * 120}ms` }}
-          >
-            <Icon size={20}>{look.glyph}</Icon>
-          </span>
-        )
-      })}
-      <span
-        className="net-node absolute grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[18px] bg-white shadow-[0_12px_32px_-8px_rgba(124,111,224,0.8)]"
-        style={{ left: `${(HUB.x / 340) * 100}%`, top: `${(HUB.y / 190) * 100}%`, animationDelay: '200ms' }}
-      >
-        <BhuskuMark size={40} />
+      <span className="net-node absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[22px] shadow-[0_16px_40px_-10px_rgba(124,111,224,0.9)] ring-1 ring-white/25" style={{ animationDelay: '150ms' }}>
+        <BhuskuMark size={76} animate />
       </span>
     </div>
   )
@@ -259,28 +202,21 @@ function HomeView({ first, dir, dirError, entries, go }: {
           <HeroArt />
         </div>
 
-        <div className="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {ordered.map(p => {
-            const look = LOOK[p.name]
-            return (
-              <button
-                key={p.name}
-                type="button"
-                onClick={() => open(p.name, p.appHref!)}
-                className="group flex items-center gap-3 rounded-[16px] border border-white/10 bg-white/[0.07] p-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.12]"
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-white shadow-lg" style={{ background: look.color }}>
-                  <Icon size={22}>{look.glyph}</Icon>
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-black tracking-[-0.3px]">
-                    {p.base}<span className="text-[#B3A9FF]">U</span>
-                  </span>
-                  <span className="block truncate text-[11.5px] font-semibold text-[#A9A3D6]">{p.name === recent ? 'Jump back in' : 'Open'} →</span>
-                </span>
-              </button>
-            )
-          })}
+        <div className="relative mt-8 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
+          {ordered.map(p => (
+            <button
+              key={p.name}
+              type="button"
+              onClick={() => open(p.name, p.appHref!)}
+              className="group rounded-[16px] border border-white/10 bg-white/[0.06] px-5 py-4 text-left transition-all hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.11]"
+            >
+              <AppName base={p.base} size={22} dark />
+              <span className="mt-2 flex items-center gap-1 text-[12px] font-semibold text-[#A9A3D6] group-hover:text-white">
+                {p.name === recent ? 'Jump back in' : 'Open'}
+                <span className="transition-transform group-hover:translate-x-0.5">→</span>
+              </span>
+            </button>
+          ))}
         </div>
       </section>
 
@@ -325,24 +261,15 @@ function HomeView({ first, dir, dirError, entries, go }: {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {live.map(p => {
-                const look = LOOK[p.name]
                 const w = waitingIn(p.name)
                 return (
-                  <div key={p.name} className={`${card} group relative flex flex-col overflow-hidden p-5 transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-16px_rgba(60,40,140,0.35)]`}>
-                    <div className="absolute inset-x-0 top-0 h-1" style={{ background: look.color }} />
-                    <div className="flex items-start gap-3.5">
-                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px]" style={{ background: look.soft, color: look.color }}>
-                        <Icon size={24}>{look.glyph}</Icon>
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[18px] font-black tracking-[-0.4px] text-[#13111E]">
-                          {p.base}<span style={{ color: look.color }}>U</span>
-                          {p.name === recent && <span className="ml-2 align-middle text-[10.5px] font-bold uppercase tracking-wide text-[#9A95BC]">Last used</span>}
-                        </p>
-                        <p className="mt-0.5 text-[13px] leading-[1.5] text-[#4B5275]">{look.line}</p>
-                      </div>
+                  <div key={p.name} className={`${card} group flex flex-col p-6 transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-16px_rgba(60,40,140,0.35)]`}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <AppName base={p.base} size={26} />
+                      {p.name === recent && <span className="text-[10.5px] font-bold uppercase tracking-wide text-[#9A95BC]">Last used</span>}
                     </div>
-                    <div className="mt-5 flex items-center justify-between gap-3">
+                    <p className="mt-2 text-[13px] leading-[1.5] text-[#4B5275]">{lineOf(p)}</p>
+                    <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                       {w > 0 ? (
                         <button type="button" onClick={() => go('data', 'apps')} className="flex items-center text-[12.5px] font-bold text-[#B54708] hover:underline">
                           To share with the directory
@@ -354,8 +281,7 @@ function HomeView({ first, dir, dirError, entries, go }: {
                       <button
                         type="button"
                         onClick={() => open(p.name, p.appHref!)}
-                        className="rounded-[10px] px-4 py-2 text-[13px] font-bold text-white transition-opacity hover:opacity-90"
-                        style={{ background: look.color }}
+                        className="rounded-[10px] bg-[#13111E] px-4 py-2 text-[13px] font-bold text-white transition-colors hover:bg-[#2A2640]"
                       >
                         Open
                       </button>
@@ -363,23 +289,15 @@ function HomeView({ first, dir, dirError, entries, go }: {
                   </div>
                 )
               })}
-              {soon.map(p => {
-                const look = LOOK[p.name] || LOOK.docU
-                return (
-                  <div key={p.name} className="flex items-center gap-3.5 rounded-[18px] border border-dashed border-[#E0D9F5] bg-white/60 p-5">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px]" style={{ background: look.soft, color: look.color }}>
-                      <Icon size={24}>{look.glyph}</Icon>
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-[18px] font-black tracking-[-0.4px] text-[#13111E]">
-                        {p.base}<span className="text-[#9A95BC]">U</span>
-                      </p>
-                      <p className="mt-0.5 text-[13px] text-[#8A86A8]">{look.line}</p>
-                    </div>
-                    <span className="ml-auto shrink-0 rounded-full bg-[#FFF6E5] px-2.5 py-1 text-[11px] font-bold text-[#B7791F]">Coming soon</span>
+              {soon.map(p => (
+                <div key={p.name} className="flex flex-col rounded-[18px] border border-dashed border-[#E0D9F5] bg-white/60 p-6">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <AppName base={p.base} size={26} muted />
+                    <span className="shrink-0 rounded-full bg-[#FFF6E5] px-2.5 py-1 text-[11px] font-bold text-[#B7791F]">Coming soon</span>
                   </div>
-                )
-              })}
+                  <p className="mt-2 text-[13px] text-[#8A86A8]">{lineOf(p)}</p>
+                </div>
+              ))}
             </div>
           </section>
         </div>
@@ -459,7 +377,7 @@ function HomeView({ first, dir, dirError, entries, go }: {
                 <ul className="mt-3 space-y-3">
                   {entries.map((e, i) => (
                     <li key={i} className="flex gap-3">
-                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: LOOK[APP_NAMES[e.app]]?.color || '#685DBC' }} />
+                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: '#7C6FE0' }} />
                       <div className="min-w-0 text-[12.5px] leading-[1.5]">
                         <p className="truncate text-[#13111E]">
                           <b>{ACTIONS[e.action] || e.action}</b> <span className="text-[#4B5275]">{e.detail}</span>

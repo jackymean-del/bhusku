@@ -70,6 +70,10 @@ h1, h2, h3 { letter-spacing: -0.015em; }
 .net-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: netDraw 1s ease forwards; }
 .net-node { transform-box: fill-box; transform-origin: center; opacity: 0; animation: netNodeIn 0.55s cubic-bezier(0.34, 1.4, 0.6, 1) both; }
 .net-node.pulse { animation: netNodeIn 0.55s cubic-bezier(0.34, 1.4, 0.6, 1) both, netGlow 3.4s ease-in-out 1.2s infinite; }
+@keyframes heroSpin { to { transform: rotate(360deg); } }
+.hero-spin { animation: heroSpin 38s linear infinite; }
+.hero-spin-rev { animation: heroSpin 26s linear infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .hero-spin, .hero-spin-rev { animation: none; } }
 
 /* Scroll-reveal (IntersectionObserver adds .is-visible) */
 .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s cubic-bezier(0.2, 0.65, 0.3, 1), transform 0.7s cubic-bezier(0.2, 0.65, 0.3, 1); }
