@@ -27,7 +27,7 @@ function Wordmark() {
   )
 }
 
-export function BrandChrome({ children }: { children: ReactNode }) {
+export function BrandChrome({ children, footer = true }: { children: ReactNode; footer?: boolean }) {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#13111E]">
       {/* Nav */}
@@ -45,6 +45,7 @@ export function BrandChrome({ children }: { children: ReactNode }) {
       <div className="flex-1">{children}</div>
 
       {/* Footer */}
+      {footer && (
       <footer className="border-t border-[#F0EDFF] bg-[#FAF9F5] px-6 py-10 sm:px-12">
         <div className="mx-auto flex max-w-[1100px] flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-[320px]">
@@ -81,6 +82,7 @@ export function BrandChrome({ children }: { children: ReactNode }) {
           © {new Date().getFullYear()} bhusku · Sambalpur, Odisha, India
         </div>
       </footer>
+      )}
     </div>
   )
 }

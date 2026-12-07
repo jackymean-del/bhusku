@@ -27,11 +27,11 @@ export function useDir() {
 
 type View = 'student' | 'staff' | 'apps' | 'structure' | 'sessions' | 'sharing' | 'activity'
 
-export function DataPage() {
+export function DataPage({ initialView }: { initialView?: View } = {}) {
   const { api } = useEdu()
   const [data, setData] = useState<Overview | null>(null)
   const [error, setError] = useState('')
-  const [view, setView] = useState<View>('student')
+  const [view, setView] = useState<View>(initialView || 'student')
   const [sessionId, setSessionId] = useState('')
   const [source, setSource] = useState('')
 
