@@ -66,7 +66,11 @@ export type Session = { id: string; name: string; startsOn: string; endsOn: stri
 export type Level = { id: string; name: string; rank: number }
 export type Section = { id: string; sessionId: string; levelId: string; name: string; leadId: string; count: number }
 export type Person = { id: string; kind: Kind; fields: Record<string, string>; levelId: string; sectionId: string; outcome: string; addedBy?: string; updatedBy?: string }
-export type Shared = { added: Partial<Record<Kind, number>>; updated: Partial<Record<Kind, number>>; last: string }
+export type AppStatus = { appCount: number; notShared: number; notInApp: number; checkedAt: string }
+export type Shared = { added: Partial<Record<Kind, number>>; updated: Partial<Record<Kind, number>>; last: string; status?: Partial<Record<Kind, AppStatus>> }
+
+/** Records apps hold that are not in the directory yet, across apps. */
+export const notSharedTotal = (o: Overview) => Object.values(o.fromApps || {}).reduce((n, s) => n + Object.values(s.status || {}).reduce((m, st) => m + (st?.notShared || 0), 0), 0)
 
 export type Overview = {
   role: 'admin' | 'manager' | 'member'

@@ -11,7 +11,7 @@ import { useMemo, useState } from 'react'
 import { useDir } from './DataPage'
 import { download, fieldLabel, matchColumn, readTable, toCSV, ui, type Kind } from './lib'
 
-const CHUNK = 1000
+const CHUNK = 2500
 
 type Result = { added: number; updated: number; skipped: number; errors: { row: number; message: string }[] }
 

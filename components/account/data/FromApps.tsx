@@ -41,6 +41,7 @@ export function FromApps({ onOpen, onAccess }: { onOpen: (kind: Kind, app: strin
         {Object.entries(APP_NAMES).map(([app, name]) => {
           const s = from[app]
           const counts = KINDS.map(k => ({ k, added: s?.added?.[k] || 0, updated: s?.updated?.[k] || 0 })).filter(c => c.added || c.updated)
+          const waiting = KINDS.map(k => ({ k, st: s?.status?.[k] })).filter(x => x.st && (x.st.notShared > 0 || x.st.notInApp > 0))
           const others = Object.entries(APP_NAMES).filter(([a]) => a !== app && KINDS.some(k => (access[a]?.[k] || []).length > 0)).map(([, n]) => n)
           return (
             <div key={app} className={`${ui.card} flex flex-col p-5`}>
@@ -48,6 +49,21 @@ export function FromApps({ onOpen, onAccess }: { onOpen: (kind: Kind, app: strin
                 <p className="text-[16px] font-extrabold text-[#13111E]">{name}</p>
                 {s?.last ? <span className="text-[11.5px] text-[#8A86A8]">Last shared {when(s.last)}</span> : <span className="text-[11.5px] text-[#B3A9D9]">Nothing shared yet</span>}
               </div>
+              {waiting.map(({ k, st }) => (
+                <div key={k} className="mt-3 rounded-[10px] border border-[#FEDF89] bg-[#FFFAEB] px-3 py-2 text-[12.5px] text-[#93370D]">
+                  {st!.notShared > 0 && (
+                    <p>
+                      <b>{st!.notShared}</b> of {name}&apos;s {kindName(k)} {st!.notShared === 1 ? 'is' : 'are'} not in the directory yet. Open {name} and press Share with bhusku directory.
+                    </p>
+                  )}
+                  {st!.notInApp > 0 && (
+                    <p className={st!.notShared > 0 ? 'mt-1' : ''}>
+                      <b>{st!.notInApp}</b> {kindName(k)} in the directory {st!.notInApp === 1 ? 'is' : 'are'} not in {name} yet; {name} offers to bring them in.
+                    </p>
+                  )}
+                  <p className="mt-1 text-[11px] text-[#B54708]">As of {when(st!.checkedAt)}</p>
+                </div>
+              ))}
               {counts.length > 0 ? (
                 <ul className="mt-3 space-y-1.5 text-[13px] text-[#4B5275]">
                   {counts.map(c => (
