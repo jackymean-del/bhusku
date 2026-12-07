@@ -14,6 +14,7 @@ import { Structure } from './Structure'
 import { Sessions } from './Sessions'
 import { Sharing } from './Sharing'
 import { Activity } from './Activity'
+import { FromApps } from './FromApps'
 
 type Api = ReturnType<typeof useEdu>['api']
 type DirCtx = { data: Overview; labels: Labels; api: Api; reload: () => Promise<void>; sessionId: string; setSessionId: (id: string) => void }
@@ -24,7 +25,7 @@ export function useDir() {
   return c
 }
 
-type View = 'student' | 'staff' | 'structure' | 'sessions' | 'sharing' | 'activity'
+type View = 'student' | 'staff' | 'apps' | 'structure' | 'sessions' | 'sharing' | 'activity'
 
 export function DataPage() {
   const { api } = useEdu()
@@ -32,6 +33,7 @@ export function DataPage() {
   const [error, setError] = useState('')
   const [view, setView] = useState<View>('student')
   const [sessionId, setSessionId] = useState('')
+  const [source, setSource] = useState('')
 
   const reload = useCallback(async () => {
     try {
@@ -68,6 +70,7 @@ export function DataPage() {
   const views: [View, string][] = [
     ['student', labels.student],
     ['staff', labels.staff],
+    ['apps', 'From apps'],
     ['structure', `${plural(labels.level)} & ${plural(labels.section).toLowerCase()}`],
     ['sessions', plural(labels.session)],
     ['sharing', 'App access'],
@@ -122,7 +125,7 @@ export function DataPage() {
             <button
               key={v}
               type="button"
-              onClick={() => setView(v)}
+              onClick={() => { setView(v); setSource('') }}
               className={`-mb-px border-b-2 px-3.5 py-2.5 text-[13px] font-bold ${view === v ? 'border-[#13111E] text-[#13111E]' : 'border-transparent text-[#8A86A8] hover:text-[#13111E]'}`}
             >
               {label}
@@ -133,7 +136,9 @@ export function DataPage() {
 
         <div className="mt-6">
           {view === 'student' || view === 'staff' ? (
-            <People key={view} kind={view} />
+            <People key={view + source} kind={view} source={source} />
+          ) : view === 'apps' ? (
+            <FromApps onOpen={(k, app) => { setSource(app); setView(k) }} onAccess={() => setView('sharing')} />
           ) : view === 'structure' ? (
             <Structure />
           ) : view === 'sessions' ? (

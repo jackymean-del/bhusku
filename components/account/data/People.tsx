@@ -6,14 +6,14 @@ import { Dialog } from './Dialog'
 import { Upload } from './Upload'
 import { FieldsEditor } from './Fields'
 import { FieldInput } from './FieldInput'
-import { download, fieldLabel, formatID, mask, plural, toCSV, ui, type Field, type Kind, type Person } from './lib'
+import { APP_NAMES, download, fieldLabel, formatID, mask, plural, toCSV, ui, type Field, type Kind, type Person } from './lib'
 
 const DEFAULT_COLUMNS: Record<Kind, string[]> = {
   student: ['ref_no', 'full_name', 'level', 'section', 'roll_no', 'guardian1_name', 'guardian1_phone', 'status'],
   staff: ['ref_no', 'full_name', 'designation', 'department', 'email', 'phone', 'status'],
 }
 
-export function People({ kind }: { kind: Kind }) {
+export function People({ kind, source: startSource = '' }: { kind: Kind; source?: string }) {
   const { data, labels, api, reload, sessionId } = useDir()
   const fields = useMemo(() => data.fields?.[kind] || [], [data.fields, kind])
   const [people, setPeople] = useState<Person[] | null>(null)
@@ -22,6 +22,7 @@ export function People({ kind }: { kind: Kind }) {
   const [level, setLevel] = useState('')
   const [section, setSection] = useState('')
   const [status, setStatus] = useState('active')
+  const [source, setSource] = useState(startSource)
   const [reveal, setReveal] = useState(false)
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [editing, setEditing] = useState<Person | 'new' | null>(null)
@@ -57,12 +58,13 @@ export function People({ kind }: { kind: Kind }) {
     const needle = q.trim().toLowerCase()
     return (people || []).filter(p => {
       if (status && (p.fields.status || 'active') !== status) return false
+      if (source && (source === 'bhusku' ? p.addedBy !== 'bhusku' && !!p.addedBy : p.addedBy !== source && p.updatedBy !== source)) return false
       if (level && p.levelId !== level) return false
       if (section && p.sectionId !== section) return false
       if (needle && !Object.values(p.fields).some(v => v.toLowerCase().includes(needle))) return false
       return true
     })
-  }, [people, q, level, section, status])
+  }, [people, q, level, section, status, source])
 
   const togglePick = (id: string) =>
     setPicked(s => {
@@ -141,6 +143,13 @@ export function People({ kind }: { kind: Kind }) {
           <option value="graduated">Graduated</option>
           <option value="">All</option>
         </select>
+        {(people || []).some(p => p.addedBy && p.addedBy !== 'bhusku') || source ? (
+          <select className={ui.input} value={source} onChange={e => setSource(e.target.value)} aria-label="Source">
+            <option value="">From anywhere</option>
+            <option value="bhusku">Added on bhusku.com</option>
+            {Object.entries(APP_NAMES).map(([a, n]) => <option key={a} value={a}>From {n}</option>)}
+          </select>
+        ) : null}
         <div className="ml-auto flex flex-wrap gap-2">
           {fields.some(f => f.sensitive) && (
             <button type="button" className={ui.secondary} onClick={() => setReveal(r => !r)}>

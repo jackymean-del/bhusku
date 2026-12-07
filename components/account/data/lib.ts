@@ -65,7 +65,8 @@ export function formatProblem(format: string) {
 export type Session = { id: string; name: string; startsOn: string; endsOn: string; current: boolean }
 export type Level = { id: string; name: string; rank: number }
 export type Section = { id: string; sessionId: string; levelId: string; name: string; leadId: string; count: number }
-export type Person = { id: string; kind: Kind; fields: Record<string, string>; levelId: string; sectionId: string; outcome: string }
+export type Person = { id: string; kind: Kind; fields: Record<string, string>; levelId: string; sectionId: string; outcome: string; addedBy?: string; updatedBy?: string }
+export type Shared = { added: Partial<Record<Kind, number>>; updated: Partial<Record<Kind, number>>; last: string }
 
 export type Overview = {
   role: 'admin' | 'manager' | 'member'
@@ -84,6 +85,7 @@ export type Overview = {
   counts?: Record<Kind, number>
   access?: Record<string, Record<Kind, string[]>>
   managers?: string[]
+  fromApps?: Record<string, Shared>
 }
 
 export type Labels = { level: string; section: string; session: string; student: string; staff: string }
