@@ -166,7 +166,7 @@ export function EduProvider({ children }: { children: ReactNode }) {
               <button type="button" onClick={goPay} disabled={busy} className="rounded-[14px] border-2 border-[#E8E4FF] px-5 py-4 text-left hover:border-[#7C6FE0]">
                 <span className="block text-[15px] font-bold text-[#13111E]">Get the edU pack</span>
                 <span className="mt-0.5 block text-[13px] text-[#4B5275]">
-                  {inr(EDU_PACK.offerYearlyINR)}/year or {inr(EDU_PACK.offerMonthlyINR)}/month (inaugural offer)
+                  {inr(EDU_PACK.offerYearlyINR)}/year or {inr(EDU_PACK.offerMonthlyINR)}/month (New Year offer)
                 </span>
               </button>
               {!firstTime && (

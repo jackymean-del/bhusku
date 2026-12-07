@@ -101,7 +101,7 @@ export function EduPlan() {
         api('/edu/subscribe', { method: 'POST', body: JSON.stringify({ interval, kind, institution: institution.trim() }) }),
       ])
       if (!ok || !window.Razorpay) throw new Error('Razorpay could not load. Please check your connection and try again.')
-      const label = `edU pack - ${interval === 'yearly' ? 'Yearly' : 'Monthly'}${sub.offer ? ' (inaugural offer)' : ''}`
+      const label = `edU pack - ${interval === 'yearly' ? 'Yearly' : 'Monthly'}${sub.offer ? ' (New Year offer)' : ''}`
       const rzp = new window.Razorpay({
         key: sub.keyId,
         subscription_id: sub.subscriptionId,
@@ -185,7 +185,7 @@ export function EduPlan() {
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-[24px] font-black tracking-[-0.5px]">{eduWord}</span>
           <span className="rounded-full bg-[#16A34A]/25 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#6EE7A0]">Active</span>
-          {status.offer && <span className="rounded-full bg-[#D4920E] px-2.5 py-0.5 text-[11px] font-bold text-[#13111E]">Inaugural price</span>}
+          {status.offer && <span className="rounded-full bg-[#D4920E] px-2.5 py-0.5 text-[11px] font-bold text-[#13111E]">New Year price</span>}
         </div>
         <p className="mt-3 text-[14.5px] leading-[1.7] text-[#C4C0E8]">
           {status.kind === 'institution' && status.institution ? <>For <strong className="text-white">{status.institution}</strong>. </> : 'Personal pack. '}
@@ -266,7 +266,7 @@ export function EduPlan() {
         <span className="text-[24px] font-black tracking-[-0.5px]">Get the {eduWord}</span>
         {config.offerOpen && (
           <span className="rounded-full bg-[#D4920E] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#13111E]">
-            Inaugural offer until {EDU_OFFER_ENDS_LABEL}
+            New Year offer until {EDU_OFFER_ENDS_LABEL}
           </span>
         )}
       </div>

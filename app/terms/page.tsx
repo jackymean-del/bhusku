@@ -54,7 +54,7 @@ export default function TermsPage() {
           The <strong>edU pack</strong> is one subscription that unlocks the paid features of every bhusku app, bought at{' '}
           <a href="/account">bhusku.com/account</a> by a person or for an institution, at{' '}
           <strong>₹{EDU_PACK.yearlyINR.toLocaleString('en-IN')}/year</strong> or <strong>₹{EDU_PACK.monthlyINR.toLocaleString('en-IN')}/month</strong>.
-          Subscriptions started on or before {EDU_OFFER_ENDS_LABEL} (or a later date we announce) are at the inaugural price of{' '}
+          Subscriptions started on or before {EDU_OFFER_ENDS_LABEL} (or a later date we announce) are at the New Year offer price of{' '}
           <strong>₹{EDU_PACK.offerYearlyINR.toLocaleString('en-IN')}/year</strong> or <strong>₹{EDU_PACK.offerMonthlyINR}/month</strong>, and renew
           at that price for as long as they continue. Apps we launch later are added to the pack at no extra cost. An institution&rsquo;s
           pack covers the members its owner adds on the account page. Each bhusku account gets one free 7-day trial of the whole pack, with no payment

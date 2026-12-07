@@ -128,7 +128,7 @@ export default function Home() {
             <div className="mx-auto grid max-w-[1180px] items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
               <div className="max-w-[640px]">
                 <span className="inline-block rounded-full bg-[#13111E] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
-                  Inaugural offer · ed<span className="text-[#B3A9FF]">U</span> pack
+                  New Year offer · ed<span className="text-[#B3A9FF]">U</span> pack
                 </span>
                 <h2 className="mt-6 text-[clamp(36px,5.4vw,62px)] font-extrabold leading-[1.04] tracking-[-1.6px] text-[#13111E]">
                   Every bhusku app. <span className="text-[#7C6FE0]">One pack.</span>
@@ -261,7 +261,7 @@ export default function Home() {
                       ed<span className="text-[#B3A9FF]">U</span> pack
                     </span>
                     <span className="rounded-full bg-[#D4920E] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#13111E]">
-                      Inaugural offer · Save {EDU_OFFER_YEARLY_PCT}%
+                      New Year offer · Save {EDU_OFFER_YEARLY_PCT}%
                     </span>
                   </div>
                   <p className="mt-3 max-w-[460px] text-[15px] leading-[1.75] text-[#C4C0E8]">
@@ -289,7 +289,7 @@ export default function Home() {
 
                 <div className="rounded-[18px] border border-white/10 bg-white/[0.06] p-6 sm:p-7">
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">Yearly · inaugural</span>
+                    <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">Yearly · New Year offer</span>
                     <span className="rounded-full bg-[#16A34A]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#6EE7A0]">
                       Save {inr(EDU_OFFER_YEARLY_SAVING_INR)}
                     </span>
@@ -302,7 +302,7 @@ export default function Home() {
                     <s>{inr(EDU_PACK.yearlyINR)}</s> · {EDU_OFFER_YEARLY_PCT}% off
                   </div>
                   <div className="mt-5 border-t border-white/10 pt-5">
-                    <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">Monthly · inaugural</span>
+                    <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#B3A9FF]">Monthly · New Year offer</span>
                     <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
                       <span className="text-[24px] font-extrabold">{inr(EDU_PACK.offerMonthlyINR)}</span>
                       <span className="text-[13.5px] text-[#C4C0E8]">/month</span>
@@ -317,7 +317,7 @@ export default function Home() {
                   <Link href="/sign-up" className="mt-2.5 block text-center text-[13px] font-bold text-[#B3A9FF] no-underline hover:text-white">
                     or start a 7-day free trial, no payment details
                   </Link>
-                  <p className="mt-3 text-center text-[12px] text-[#9A95BC]">Inaugural offer ends {EDU_OFFER_ENDS_LABEL}. Regular price {inr(EDU_PACK.yearlyINR)}/year or {inr(EDU_PACK.monthlyINR)}/month. Billed in INR via Razorpay. New apps join the pack as they launch, at no extra cost.</p>
+                  <p className="mt-3 text-center text-[12px] text-[#9A95BC]">New Year offer ends {EDU_OFFER_ENDS_LABEL}. Regular price {inr(EDU_PACK.yearlyINR)}/year or {inr(EDU_PACK.monthlyINR)}/month. Billed in INR via Razorpay. New apps join the pack as they launch, at no extra cost.</p>
                 </div>
               </div>
             </div>

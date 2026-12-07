@@ -113,6 +113,73 @@ function ago(at: string) {
   return d < 7 ? `${d} d ago` : day(at)
 }
 
+// The hero's picture: the directory at the centre, the apps around it, and
+// records travelling both ways along the links. Pure SVG, drawn on load.
+const HUB = { x: 177, y: 95 }
+const ART_APPS = [
+  { name: 'schedU', x: 48, y: 46 },
+  { name: 'formU', x: 290, y: 32 },
+  { name: 'revU', x: 70, y: 158 },
+  { name: 'execU', x: 300, y: 146 },
+]
+const DUST = [
+  { x: 120, y: 18 }, { x: 236, y: 172 }, { x: 16, y: 108 }, { x: 330, y: 88 }, { x: 150, y: 168 }, { x: 246, y: 58 }, { x: 104, y: 98 },
+]
+const DUST_LINKS: [number, number][] = [[0, 5], [5, 3], [2, 6], [6, 4], [4, 1], [1, 3], [0, 6]]
+
+function HeroArt() {
+  return (
+    <div className="relative hidden h-[190px] w-[340px] shrink-0 md:block" aria-hidden="true">
+      <svg viewBox="0 0 340 190" className="absolute inset-0 h-full w-full overflow-visible">
+        {DUST_LINKS.map(([a, b], i) => (
+          <line key={'d' + i} className="net-line" x1={DUST[a].x} y1={DUST[a].y} x2={DUST[b].x} y2={DUST[b].y} stroke="#B3A9FF" strokeOpacity={0.18} strokeWidth={1} pathLength={1} style={{ animationDelay: `${i * 60}ms` }} />
+        ))}
+        {DUST.map((d, i) => (
+          <circle key={'n' + i} className="net-node" cx={d.x} cy={d.y} r={2.2} fill="#B3A9FF" fillOpacity={0.5} style={{ animationDelay: `${400 + i * 50}ms` }} />
+        ))}
+        {ART_APPS.map((a, i) => (
+          <line key={a.name} className="net-line" x1={HUB.x} y1={HUB.y} x2={a.x} y2={a.y} stroke={LOOK[a.name].color} strokeOpacity={0.75} strokeWidth={1.6} strokeDasharray="1" pathLength={1} style={{ animationDelay: `${300 + i * 120}ms` }} />
+        ))}
+        <circle cx={HUB.x} cy={HUB.y} r={44} fill="#7C6FE0" fillOpacity={0.12} className="net-node pulse" />
+        <g className="motion-reduce:hidden">
+          {ART_APPS.map((a, i) => {
+            const out = `M${HUB.x},${HUB.y} L${a.x},${a.y}`
+            const back = `M${a.x},${a.y} L${HUB.x},${HUB.y}`
+            return (
+              <g key={a.name}>
+                <circle r={2.6} fill="#FFFFFF">
+                  <animateMotion dur="2.8s" begin={`${1.4 + i * 0.5}s`} repeatCount="indefinite" path={out} />
+                </circle>
+                <circle r={2.6} fill="#F5B83D">
+                  <animateMotion dur="2.8s" begin={`${2.8 + i * 0.5}s`} repeatCount="indefinite" path={back} />
+                </circle>
+              </g>
+            )
+          })}
+        </g>
+      </svg>
+      {ART_APPS.map((a, i) => {
+        const look = LOOK[a.name]
+        return (
+          <span
+            key={a.name}
+            className="net-node absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[12px] text-white shadow-[0_8px_20px_-6px_rgba(0,0,0,0.5)] ring-1 ring-white/20"
+            style={{ left: `${(a.x / 340) * 100}%`, top: `${(a.y / 190) * 100}%`, background: look.color, animationDelay: `${700 + i * 120}ms` }}
+          >
+            <Icon size={20}>{look.glyph}</Icon>
+          </span>
+        )
+      })}
+      <span
+        className="net-node absolute grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[18px] bg-white shadow-[0_12px_32px_-8px_rgba(124,111,224,0.8)]"
+        style={{ left: `${(HUB.x / 340) * 100}%`, top: `${(HUB.y / 190) * 100}%`, animationDelay: '200ms' }}
+      >
+        <BhuskuMark size={40} />
+      </span>
+    </div>
+  )
+}
+
 const card = 'rounded-[18px] border border-[#ECE8FA] bg-white'
 const RECENT_KEY = 'bhusku.recentApp'
 
@@ -170,7 +237,7 @@ function HomeView({ first, dir, dirError, entries, go }: {
         <div className="pointer-events-none absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full bg-[#7C6FE0] opacity-50 blur-[90px]" />
         <div className="pointer-events-none absolute -bottom-32 left-1/3 h-[300px] w-[300px] rounded-full bg-[#D4920E] opacity-25 blur-[100px]" />
         <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
-        <div className="relative flex flex-wrap items-start justify-between gap-6">
+        <div className="relative flex items-center justify-between gap-6">
           <div className="min-w-0">
             <p className="text-[13px] font-semibold text-[#C9C2FF]">{dir?.org.name || 'Your bhusku account'}</p>
             <h1 className="mt-1.5 text-[clamp(28px,4vw,40px)] font-extrabold leading-[1.1] tracking-[-0.9px]">
@@ -179,15 +246,16 @@ function HomeView({ first, dir, dirError, entries, go }: {
             <p className="mt-2 max-w-[460px] text-[14.5px] leading-[1.6] text-[#C4C0E8]">
               {next ? `Next: ${next.label.toLowerCase()}.` : waiting > 0 ? `${waiting} new ${waiting === 1 ? 'record is' : 'records are'} waiting in your apps.` : 'Everything is in place. Pick up where you left off.'}
             </p>
+            <button
+              type="button"
+              onClick={() => go('plan')}
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-[12.5px] font-bold backdrop-blur hover:bg-white/15"
+            >
+              <span className={`h-2 w-2 rounded-full ${plan.good ? 'bg-[#4ADE80]' : 'bg-[#FBBF24]'}`} />
+              {plan.title}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => go('plan')}
-            className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-[12.5px] font-bold backdrop-blur hover:bg-white/15"
-          >
-            <span className={`h-2 w-2 rounded-full ${plan.good ? 'bg-[#4ADE80]' : 'bg-[#FBBF24]'}`} />
-            {plan.title}
-          </button>
+          <HeroArt />
         </div>
 
         <div className="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">

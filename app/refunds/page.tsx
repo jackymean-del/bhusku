@@ -57,7 +57,7 @@ export default function RefundsPage() {
 
       <Section heading="5. The edU pack">
         <p>
-          The edU pack is billed yearly or monthly through Razorpay and renews at the price you started on, including the inaugural
+          The edU pack is billed yearly or monthly through Razorpay and renews at the price you started on, including the New Year offer
           price, until you cancel. Apps added to the pack later cost nothing extra. Cancelling ends the whole pack, for its owner and
           for every member an institution added; no part of a pack is refunded, whatever the number of apps or members used.
         </p>
