@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDir } from './DataPage'
 import { Dialog } from './Dialog'
 import { Upload } from './Upload'
@@ -30,6 +30,11 @@ export function People({ kind, source: startSource = '' }: { kind: Kind; source?
   const [customizing, setCustomizing] = useState(false)
   const [moveTo, setMoveTo] = useState('')
   const [busy, setBusy] = useState(false)
+  const [page, setPage] = useState(0)
+  const [perPage, setPerPage] = useState(50)
+  const [more, setMore] = useState(false)
+  const moreRef = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
 
   const load = useCallback(async () => {
     try {
@@ -66,6 +71,32 @@ export function People({ kind, source: startSource = '' }: { kind: Kind; source?
     })
   }, [people, q, level, section, status, source])
 
+  // A page at a time, so the list never runs on for ever. Any change to what
+  // is shown starts again from the first page.
+  const pages = Math.max(1, Math.ceil(shown.length / perPage))
+  useEffect(() => setPage(0), [q, level, section, status, source, perPage])
+  useEffect(() => {
+    if (page > pages - 1) setPage(pages - 1)
+  }, [page, pages])
+  const onPage = shown.slice(page * perPage, (page + 1) * perPage)
+  const turn = (n: number) => {
+    setPage(n)
+    scroller.current?.scrollTo({ top: 0 })
+  }
+
+  useEffect(() => {
+    if (!more) return
+    const away = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !moreRef.current?.contains(e.target as Node)) setMore(false)
+    }
+    document.addEventListener('mousedown', away)
+    document.addEventListener('keydown', away)
+    return () => {
+      document.removeEventListener('mousedown', away)
+      document.removeEventListener('keydown', away)
+    }
+  }, [more])
+
   const togglePick = (id: string) =>
     setPicked(s => {
       const n = new Set(s)
@@ -73,7 +104,7 @@ export function People({ kind, source: startSource = '' }: { kind: Kind; source?
       else n.add(id)
       return n
     })
-  const allPicked = shown.length > 0 && shown.every(p => picked.has(p.id))
+  const allPicked = onPage.length > 0 && onPage.every(p => picked.has(p.id))
 
   const exportCSV = () => {
     const keys = fields.map(f => f.key)
@@ -124,7 +155,13 @@ export function People({ kind, source: startSource = '' }: { kind: Kind; source?
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <input className={`${ui.input} w-[220px]`} placeholder="Search" value={q} onChange={e => setQ(e.target.value)} aria-label="Search" />
+        <div className="relative">
+          <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9A95BC]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input className={`${ui.input} w-[240px] pl-9`} placeholder={`Search ${kind === 'student' ? labels.student.toLowerCase() : labels.staff.toLowerCase()}`} value={q} onChange={e => setQ(e.target.value)} aria-label="Search" />
+        </div>
         {levels.length > 0 && (
           <select className={ui.input} value={level} onChange={e => { setLevel(e.target.value); setSection('') }} aria-label={labels.level}>
             <option value="">All {plural(labels.level).toLowerCase()}</option>
@@ -141,7 +178,7 @@ export function People({ kind, source: startSource = '' }: { kind: Kind; source?
           <option value="active">Active</option>
           <option value="left">Left</option>
           <option value="graduated">Graduated</option>
-          <option value="">All</option>
+          <option value="">Any status</option>
         </select>
         {(people || []).some(p => p.addedBy && p.addedBy !== 'bhusku') || source ? (
           <select className={ui.input} value={source} onChange={e => setSource(e.target.value)} aria-label="Source">
@@ -150,17 +187,31 @@ export function People({ kind, source: startSource = '' }: { kind: Kind; source?
             {Object.entries(APP_NAMES).map(([a, n]) => <option key={a} value={a}>From {n}</option>)}
           </select>
         ) : null}
-        <div className="ml-auto flex flex-wrap gap-2">
-          {fields.some(f => f.sensitive) && (
-            <button type="button" className={ui.secondary} onClick={() => setReveal(r => !r)}>
-              {reveal ? 'Hide personal details' : 'Show personal details'}
+        <div className="ml-auto flex items-center gap-2">
+          <div ref={moreRef} className="relative">
+            <button type="button" className={ui.secondary} aria-expanded={more} onClick={() => setMore(m => !m)}>
+              More <span className="ml-1 text-[#9A95BC]">▾</span>
             </button>
-          )}
-          {data.role === 'admin' && data.schema && (
-            <button type="button" className={ui.secondary} onClick={() => setCustomizing(true)}>Customize fields</button>
-          )}
-          <button type="button" className={ui.secondary} onClick={exportCSV} disabled={!shown.length}>Export CSV</button>
-          <button type="button" className={ui.secondary} onClick={() => setUploading(true)}>Bulk upload</button>
+            {more && (
+              <div className="absolute right-0 top-11 z-30 w-[220px] rounded-[14px] border border-[#EFEBFF] bg-white p-1.5 shadow-[0_20px_50px_-20px_rgba(19,17,30,0.35)]">
+                {[
+                  { label: 'Bulk upload', act: () => setUploading(true), show: true },
+                  { label: 'Export CSV', act: exportCSV, show: shown.length > 0 },
+                  { label: reveal ? 'Hide personal details' : 'Show personal details', act: () => setReveal(r => !r), show: fields.some(f => f.sensitive) },
+                  { label: 'Customize fields', act: () => setCustomizing(true), show: data.role === 'admin' && !!data.schema },
+                ].filter(x => x.show).map(x => (
+                  <button
+                    key={x.label}
+                    type="button"
+                    onClick={() => { setMore(false); x.act() }}
+                    className="block w-full rounded-[9px] px-3 py-2 text-left text-[13px] font-semibold text-[#13111E] hover:bg-[#F6F4FF]"
+                  >
+                    {x.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button type="button" className={ui.primary} onClick={() => setEditing('new')}>Add {kind === 'student' ? 'student' : 'staff member'}</button>
         </div>
       </div>
@@ -193,7 +244,7 @@ export function People({ kind, source: startSource = '' }: { kind: Kind; source?
 
       {error && <p className="mt-3 rounded-[10px] bg-[#FEF3F2] px-4 py-2.5 text-[13px] text-[#B42318]">{error}</p>}
 
-      <div className={`${ui.card} mt-4 overflow-x-auto`}>
+      <div className={`${ui.card} mt-4 overflow-hidden`}>
         {people === null ? (
           <p className="p-8 text-center text-[13px] text-[#9A95BC]">Loading...</p>
         ) : people.length === 0 ? (
@@ -205,31 +256,59 @@ export function People({ kind, source: startSource = '' }: { kind: Kind; source?
               <button type="button" className={ui.secondary} onClick={() => setEditing('new')}>Add one</button>
             </div>
           </div>
+        ) : shown.length === 0 ? (
+          <p className="p-10 text-center text-[13px] text-[#8A86A8]">Nothing matches. Try another search or filter.</p>
         ) : (
-          <table className="w-full min-w-[760px] text-left text-[13px]">
-            <thead>
-              <tr className="border-b border-[#EFEBFF] text-[11px] font-bold uppercase tracking-[0.08em] text-[#9A95BC]">
-                <th className="w-10 px-4 py-3">
-                  <input type="checkbox" aria-label="Select all" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(shown.map(p => p.id)))} />
-                </th>
-                {columns.map(f => <th key={f.key} className="px-3 py-3">{fieldLabel(f, labels)}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {shown.slice(0, 1000).map(p => (
-                <tr key={p.id} className="cursor-pointer border-b border-[#F5F3FF] last:border-0 hover:bg-[#FBFAFF]" onClick={() => setEditing(p)}>
-                  <td className="px-4 py-2.5" onClick={e => e.stopPropagation()}>
-                    <input type="checkbox" aria-label={`Select ${p.fields.full_name}`} checked={picked.has(p.id)} onChange={() => togglePick(p.id)} />
-                  </td>
-                  {columns.map(f => (
-                    <td key={f.key} className={`px-3 py-2.5 ${f.key === 'full_name' ? 'font-bold text-[#13111E]' : 'text-[#4B5275]'}`}>{cell(p, f)}</td>
+          <>
+            {/* The list keeps to the screen: it scrolls inside, under headings that stay put. */}
+            <div ref={scroller} className="max-h-[calc(100vh-290px)] min-h-[320px] overflow-auto">
+              <table className="w-full min-w-[760px] text-left text-[13px]">
+                <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur">
+                  <tr className="text-[12px] font-semibold text-[#8A86A8] shadow-[inset_0_-1px_0_#EFEBFF]">
+                    <th className="w-10 px-4 py-3">
+                      <input type="checkbox" aria-label="Select this page" checked={allPicked} onChange={() => setPicked(s => {
+                        const n = new Set(s)
+                        onPage.forEach(p => (allPicked ? n.delete(p.id) : n.add(p.id)))
+                        return n
+                      })} />
+                    </th>
+                    {columns.map(f => <th key={f.key} className="whitespace-nowrap px-3 py-3">{fieldLabel(f, labels)}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {onPage.map(p => (
+                    <tr key={p.id} className="cursor-pointer border-b border-[#F5F3FF] last:border-0 hover:bg-[#FBFAFF]" onClick={() => setEditing(p)}>
+                      <td className="px-4 py-2.5" onClick={e => e.stopPropagation()}>
+                        <input type="checkbox" aria-label={`Select ${p.fields.full_name}`} checked={picked.has(p.id)} onChange={() => togglePick(p.id)} />
+                      </td>
+                      {columns.map(f => (
+                        <td key={f.key} className={`whitespace-nowrap px-3 py-2.5 ${f.key === 'full_name' ? 'font-semibold text-[#13111E]' : 'text-[#4B5275]'}`}>{cell(p, f)}</td>
+                      ))}
+                    </tr>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                </tbody>
+              </table>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEBFF] px-4 py-2.5 text-[12.5px] text-[#6B6785]">
+              <span>
+                <b className="font-semibold text-[#13111E]">{(page * perPage + 1).toLocaleString('en-IN')}-{Math.min((page + 1) * perPage, shown.length).toLocaleString('en-IN')}</b> of {shown.length.toLocaleString('en-IN')}
+              </span>
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-1.5">
+                  Rows
+                  <select className="rounded-[7px] border border-[#E4DFFA] bg-white px-1.5 py-1 text-[12.5px] outline-none" value={perPage} onChange={e => setPerPage(Number(e.target.value))}>
+                    {[25, 50, 100].map(n => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </label>
+                <div className="flex items-center gap-1">
+                  <button type="button" aria-label="Previous page" disabled={page === 0} onClick={() => turn(page - 1)} className="grid h-8 w-8 place-items-center rounded-[8px] text-[16px] text-[#13111E] hover:bg-[#F6F4FF] disabled:text-[#D5D1E8] disabled:hover:bg-transparent">‹</button>
+                  <span className="min-w-[72px] text-center">Page {page + 1} of {pages}</span>
+                  <button type="button" aria-label="Next page" disabled={page >= pages - 1} onClick={() => turn(page + 1)} className="grid h-8 w-8 place-items-center rounded-[8px] text-[16px] text-[#13111E] hover:bg-[#F6F4FF] disabled:text-[#D5D1E8] disabled:hover:bg-transparent">›</button>
+                </div>
+              </div>
+            </div>
+          </>
         )}
-        {shown.length > 1000 && <p className="border-t border-[#EFEBFF] p-3 text-center text-[12.5px] text-[#8A86A8]">Showing the first 1,000 of {shown.length}. Search or filter to narrow down; Export CSV includes all.</p>}
       </div>
 
       {uploading && (
