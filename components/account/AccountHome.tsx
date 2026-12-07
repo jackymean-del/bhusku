@@ -11,7 +11,7 @@ import { Component, Suspense, useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useAuth, useUser, UserProfile } from '@clerk/react'
-import { BhuskuMark } from '@/components/Logo'
+import { BhuskuMark, CURL } from '@/components/Logo'
 import { PRODUCTS, BRAND } from '@/lib/site'
 import { EduPlan } from './EduPlan'
 import { useEdu, type EduStatus } from './EduGate'
@@ -115,11 +115,24 @@ function HeroArt() {
           <circle cx={130} cy={100} r={66} fill="none" stroke="#B3A9FF" strokeOpacity={0.24} strokeWidth={1} />
           <circle cx={130} cy={34} r={3.5} fill="#F5B83D" />
         </g>
-        <circle cx={130} cy={100} r={46} fill="#7C6FE0" fillOpacity={0.18} className="net-node pulse" />
+        <circle cx={130} cy={100} r={46} fill="#7C6FE0" fillOpacity={0.14} className="net-node pulse" />
+        {/* The curl alone, in brushed metal: no tile, like a maker's mark. */}
+        <defs>
+          <linearGradient id="heroMetal" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="0.35" stopColor="#D8D5E6" />
+            <stop offset="0.55" stopColor="#9C98B4" />
+            <stop offset="0.75" stopColor="#E9E7F3" />
+            <stop offset="1" stopColor="#B7B3CB" />
+          </linearGradient>
+          <filter id="heroShade" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="6" stdDeviation="7" floodColor="#05030F" floodOpacity="0.55" />
+          </filter>
+        </defs>
+        <g className="bm-animate" transform="translate(69.6 41.6) scale(1.15)" filter="url(#heroShade)">
+          <path className="bm-u" d={CURL} pathLength={100} fill="none" stroke="url(#heroMetal)" strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
+        </g>
       </svg>
-      <span className="net-node absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[22px] shadow-[0_16px_40px_-10px_rgba(124,111,224,0.9)] ring-1 ring-white/25" style={{ animationDelay: '150ms' }}>
-        <BhuskuMark size={76} animate />
-      </span>
     </div>
   )
 }
