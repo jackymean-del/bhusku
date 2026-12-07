@@ -7,15 +7,8 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { BhuskuMark } from '@/components/Logo'
-import { NavAccount, NavPill } from '@/components/account/NavAccount'
+import { NavAccount, NavLinks, NavPill } from '@/components/account/NavAccount'
 import { BRAND, PRODUCTS } from '@/lib/site'
-
-const NAV = [
-  { label: 'Products', href: '/#products' },
-  { label: 'Pricing', href: '/#pricing' },
-  { label: 'About', href: '/#about' },
-  { label: 'Contact', href: '/contact' },
-]
 
 const LEGAL = [
   { label: 'Terms', href: '/terms' },
@@ -44,14 +37,7 @@ export function BrandChrome({ children }: { children: ReactNode }) {
           <Wordmark />
         </Link>
         <div className="flex-1" />
-        <div className="mr-6 hidden items-center gap-7 sm:flex">
-          {NAV.map(l => (
-            <Link key={l.label} href={l.href}
-              className="whitespace-nowrap text-sm font-medium text-[#4B5275] no-underline transition-colors hover:text-[#7C6FE0]">
-              {l.label}
-            </Link>
-          ))}
-        </div>
+        <NavLinks />
         <NavPill />
         <NavAccount />
       </nav>

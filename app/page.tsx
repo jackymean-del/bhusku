@@ -5,6 +5,7 @@ import { BhuskuMark } from '@/components/Logo'
 import { HeroNet } from '@/components/HeroNet'
 import { HeroSlides } from '@/components/HeroSlides'
 import { Reveal } from '@/components/Reveal'
+import { HOME_REDIRECT_SCRIPT, SignedInToAccount } from '@/components/account/NavAccount'
 import { BRAND, PRODUCTS, BUSINESS, SCHEDU_URL, EDU_PACK, EDU_OFFER_YEARLY_SAVING_INR, EDU_OFFER_YEARLY_PCT, EDU_OFFER_MONTHLY_PCT, EDU_OFFER_ENDS_LABEL, type Product } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -72,6 +73,8 @@ function ProductCard({ p }: { p: Product }) {
 export default function Home() {
   return (
     <BrandChrome>
+      <script dangerouslySetInnerHTML={{ __html: HOME_REDIRECT_SCRIPT }} />
+      <SignedInToAccount />
       {/* ── Hero - first section after the nav ── */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#FAF9F5] to-white px-6 pb-24 pt-[72px] sm:px-12">
         <div className="mx-auto max-w-[1180px]">

@@ -7,6 +7,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useAuth, UserButton } from '@clerk/react'
 import { BhuskuMark } from '@/components/Logo'
 import { PRODUCTS } from '@/lib/site'
@@ -137,7 +138,7 @@ export function NavPill() {
         ? { href: '/account', label: 'My apps' }
         : status?.source === 'trial'
           ? { href: '/account#edu-plan', label: 'Upgrade to edU pack' }
-          : { href: '/#edu-pack', label: 'Get edU pack' }
+          : { href: isSignedIn ? '/account#edu-plan' : '/#edu-pack', label: 'Get edU pack' }
   // Signed in: the same "My apps" button as in every app, and the plan pill
   // beside it when it says something else.
   const showPill = !isSignedIn || pill.label !== 'My apps'
@@ -155,4 +156,43 @@ export function NavPill() {
       )}
     </>
   )
+}
+
+const NAV = [
+  { label: 'Products', href: '/#products' },
+  { label: 'Pricing', href: '/#pricing' },
+  { label: 'About', href: '/#about' },
+  { label: 'Contact', href: '/contact' },
+]
+
+/** The nav's links. Signed in, the product tour and prices step aside. */
+export function NavLinks() {
+  const { isSignedIn } = useAuth()
+  const links = isSignedIn ? NAV.filter(l => l.label === 'Contact') : NAV
+  return (
+    <div className="mr-6 hidden items-center gap-7 sm:flex">
+      {links.map(l => (
+        <Link key={l.label} href={l.href} className="whitespace-nowrap text-sm font-medium text-[#4B5275] no-underline transition-colors hover:text-[#7C6FE0]">
+          {l.label}
+        </Link>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Someone signed in has no use for the front page and its prices: send them
+ * to their own home. The cookie check runs before the page paints; this is
+ * the sure check once the account has loaded.
+ */
+export const HOME_REDIRECT_SCRIPT =
+  "if(/(?:^|; )__client_uat(?:_[^=]*)?=[1-9]/.test(document.cookie))location.replace('/account')"
+
+export function SignedInToAccount() {
+  const { isLoaded, isSignedIn } = useAuth()
+  const router = useRouter()
+  useEffect(() => {
+    if (isLoaded && isSignedIn) router.replace('/account')
+  }, [isLoaded, isSignedIn, router])
+  return null
 }
