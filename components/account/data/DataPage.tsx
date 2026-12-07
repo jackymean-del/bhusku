@@ -109,16 +109,6 @@ export function DataPage() {
             Encryption of personal fields is not switched on for this server yet. Records are stored without it until it is.
           </p>
         )}
-        {notSharedTotal(data) > 0 && view !== 'apps' && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#FEDF89] bg-[#FFFAEB] px-4 py-3">
-            <p className="text-[13px] text-[#93370D]">
-              Your apps hold {notSharedTotal(data)} {notSharedTotal(data) === 1 ? 'record' : 'records'} that {notSharedTotal(data) === 1 ? 'is' : 'are'} not in the directory yet.
-            </p>
-            <button type="button" className={ui.secondary} onClick={() => setView('apps')}>
-              See which
-            </button>
-          </div>
-        )}
         {sessions.length === 0 && view !== 'sessions' && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E4DFFA] bg-[#F8F6FF] px-4 py-3">
             <p className="text-[13px] text-[#4B5275]">
@@ -140,11 +130,7 @@ export function DataPage() {
             >
               {label}
               {(v === 'student' || v === 'staff') && data.counts ? <span className="ml-1.5 text-[11.5px] font-semibold text-[#9A95BC]">{data.counts[v]}</span> : null}
-              {v === 'apps' && notSharedTotal(data) > 0 ? (
-                <span className="ml-1.5 rounded-full bg-[#F79009] px-1.5 py-0.5 text-[10.5px] font-extrabold text-white" title="Records in your apps that are not in the directory yet">
-                  {notSharedTotal(data)}
-                </span>
-              ) : null}
+              {v === 'apps' && notSharedTotal(data) > 0 ? <Pulse n={notSharedTotal(data)} title="New records waiting in your apps" /> : null}
             </button>
           ))}
         </div>
@@ -166,5 +152,15 @@ export function DataPage() {
         </div>
       </div>
     </Ctx.Provider>
+  )
+}
+
+/** A small blinking count: something new is waiting. */
+export function Pulse({ n, title }: { n: number; title?: string }) {
+  return (
+    <span className="relative ml-1.5 inline-flex align-middle" title={title}>
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F79009] opacity-60" />
+      <span className="relative rounded-full bg-[#F79009] px-1.5 text-[10.5px] font-extrabold leading-[16px] text-white">{n}</span>
+    </span>
   )
 }
