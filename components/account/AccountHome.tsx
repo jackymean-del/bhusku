@@ -7,9 +7,10 @@
  * directory at a glance, the plan in one line, and the latest activity.
  * Apps share this account's session, so "Open" lands signed in.
  */
-import { Component, useEffect, useState, type ReactNode } from 'react'
+import { Component, Suspense, useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import { useAuth, useClerk, useUser, UserProfile } from '@clerk/react'
+import { useSearchParams } from 'next/navigation'
+import { useAuth, useUser, UserProfile } from '@clerk/react'
 import { BhuskuMark } from '@/components/Logo'
 import { PRODUCTS, BRAND } from '@/lib/site'
 import { EduPlan } from './EduPlan'
@@ -491,7 +492,6 @@ function HomeView({ first, dir, dirError, entries, go }: {
 function Home() {
   const { isLoaded, isSignedIn } = useAuth()
   const { user } = useUser()
-  const { signOut } = useClerk()
   const { status, api } = useEdu()
   const [tab, setTab] = useState<Tab>('home')
   const [dirView, setDirView] = useState<DirView | undefined>()
@@ -500,13 +500,16 @@ function Home() {
   const [entries, setEntries] = useState<Entry[] | null>(null)
   const team = status?.source === 'team'
 
-  // bhusku.com/account?tab=owner|data|plan opens that page; #edu-plan the plan.
+  // bhusku.com/account?tab=owner|data|plan|settings opens that page; #edu-plan
+  // the plan. Followed as it changes, so the header's search and the footer's
+  // links move between pages here without a reload.
+  const want = useSearchParams().get('tab')
   useEffect(() => {
-    const want = new URLSearchParams(window.location.search).get('tab')
     if (team && want === 'owner') setTab('owner')
-    else if (want === 'data') setTab('data')
-    else if (want === 'plan' || window.location.hash === '#edu-plan') setTab('plan')
-  }, [team])
+    else if (want === 'data' || want === 'plan' || want === 'settings') setTab(want)
+    else if (window.location.hash === '#edu-plan') setTab('plan')
+    else if (!want) setTab('home')
+  }, [team, want])
 
   // The home page's directory summary and latest activity, fetched on each visit to Home.
   useEffect(() => {
@@ -555,13 +558,15 @@ function Home() {
   const go = (t: Tab, view?: DirView) => {
     setDirView(view)
     setTab(t)
+    // Kept in the address, so a reload or a shared link opens the same page.
+    window.history.replaceState(null, '', t === 'home' ? '/account' : `/account?tab=${t}`)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
     <div className="mx-auto flex max-w-[1320px] gap-8 px-4 py-6 sm:px-6 lg:py-8">
       {/* Left menu */}
-      <nav className="sticky top-[82px] hidden h-[calc(100vh-110px)] w-[200px] shrink-0 flex-col lg:flex">
+      <nav className="sticky top-[82px] hidden h-fit w-[200px] shrink-0 flex-col lg:flex">
         <div className="space-y-1">
           {tabs.map(t => (
             <button
@@ -575,16 +580,6 @@ function Home() {
               {t === 'data' && waiting > 0 && <Pulse n={waiting} />}
             </button>
           ))}
-        </div>
-        <div className="mt-auto space-y-1 border-t border-[#ECE8FA] pt-4">
-          <a href={`mailto:${BRAND.email}`} className="flex items-center gap-3 rounded-[12px] px-3.5 py-2 text-[13px] font-semibold text-[#6B6785] no-underline hover:text-[#13111E]">
-            <Icon size={18}><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01" /></Icon>
-            Help
-          </a>
-          <button type="button" onClick={() => signOut({ redirectUrl: '/' })} className="flex w-full items-center gap-3 rounded-[12px] px-3.5 py-2 text-[13px] font-semibold text-[#6B6785] hover:text-[#13111E]">
-            <Icon size={18}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" /></Icon>
-            Sign out
-          </button>
         </div>
       </nav>
 
@@ -622,11 +617,6 @@ function Home() {
           </div>
         )}
 
-        <div className="mt-10 text-center lg:hidden">
-          <button type="button" onClick={() => signOut({ redirectUrl: '/' })} className="text-[13px] font-semibold text-[#9A95BC] hover:text-[#7C6FE0]">
-            Sign out of all bhusku apps
-          </button>
-        </div>
       </main>
     </div>
   )
@@ -653,7 +643,9 @@ class Boundary extends Component<{ children: ReactNode }, { error: string }> {
 export function AccountHome() {
   return (
     <Boundary>
-      <Home />
+      <Suspense fallback={null}>
+        <Home />
+      </Suspense>
     </Boundary>
   )
 }

@@ -7,12 +7,11 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useAuth, UserButton } from '@clerk/react'
 import { BhuskuMark } from '@/components/Logo'
-import { PRODUCTS } from '@/lib/site'
+import { BRAND, PRODUCTS } from '@/lib/site'
 import { useEdu } from './EduGate'
-import { MyAppsButton } from './MyAppsButton'
 
 /** The apps grid. Sits at the left of the nav, before the wordmark. */
 export function AppsMenu({ align = 'left' }: { align?: 'left' | 'right' } = {}) {
@@ -139,22 +138,10 @@ export function NavPill() {
         : status?.source === 'trial'
           ? { href: '/account#edu-plan', label: 'Upgrade to edU pack' }
           : { href: isSignedIn ? '/account#edu-plan' : '/#edu-pack', label: 'Get edU pack' }
-  // Signed in: the same "My apps" button as in every app, and the plan pill
-  // beside it when it says something else.
-  const showPill = !isSignedIn || pill.label !== 'My apps'
   return (
-    <>
-      {isSignedIn && (
-        <span className="mr-2">
-          <MyAppsButton href="/account" />
-        </span>
-      )}
-      {showPill && (
-        <a href={pill.href} className="mr-3 hidden no-underline sm:block">
-          <span className="block rounded-full bg-[#13111E] px-[18px] py-2 text-[13px] font-semibold text-white">{pill.label}</span>
-        </a>
-      )}
-    </>
+    <a href={pill.href} className="mr-3 hidden no-underline sm:block">
+      <span className="block whitespace-nowrap rounded-full bg-[#13111E] px-[18px] py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#2A2640]">{pill.label}</span>
+    </a>
   )
 }
 
@@ -165,10 +152,11 @@ const NAV = [
   { label: 'Contact', href: '/contact' },
 ]
 
-/** The nav's links. Signed in, the product tour and prices step aside. */
+/** The nav's links, for visitors. Signed in, the search takes their place. */
 export function NavLinks() {
-  const { isSignedIn } = useAuth()
-  const links = isSignedIn ? NAV.filter(l => l.label === 'Contact') : NAV
+  const { isLoaded, isSignedIn } = useAuth()
+  if (!isLoaded || isSignedIn) return null
+  const links = NAV
   return (
     <div className="mr-6 hidden items-center gap-7 sm:flex">
       {links.map(l => (
@@ -195,4 +183,146 @@ export function SignedInToAccount() {
     if (isLoaded && isSignedIn) router.replace('/account')
   }, [isLoaded, isSignedIn, router])
   return null
+}
+
+type Spot = { label: string; hint: string; href: string; app?: string; words?: string }
+
+const ACCOUNT_SPOTS: Spot[] = [
+  { label: 'Home', hint: 'Your bhusku home', href: '/account', words: 'start dashboard' },
+  { label: 'Directory', hint: 'Students and staff, kept once', href: '/account?tab=data', words: 'students staff people records import' },
+  { label: 'Plan', hint: 'Your edU pack and billing', href: '/account?tab=plan', words: 'edu pack price billing upgrade trial invoice' },
+  { label: 'Account', hint: 'Name, email, password and sign-in', href: '/account?tab=settings', words: 'profile password security email settings manage' },
+]
+const PAGE_SPOTS: Spot[] = [
+  { label: 'Help and contact', hint: BRAND.email, href: '/contact', words: 'support question write email' },
+  { label: 'Terms', hint: 'Terms of use', href: '/terms', words: 'legal' },
+  { label: 'Privacy', hint: 'How your data is kept', href: '/privacy', words: 'legal data' },
+  { label: 'Refunds', hint: 'Payments and refunds', href: '/refunds', words: 'legal money cancel' },
+]
+
+/**
+ * The search in the middle of the nav: every app and every page of the
+ * account, found by typing. "/" or Ctrl K puts the cursor in it.
+ */
+export function NavSearch() {
+  const { isLoaded, isSignedIn } = useAuth()
+  const { openApp } = useEdu()
+  const router = useRouter()
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState(false)
+  const [at, setAt] = useState(0)
+  const box = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) {
+        e.preventDefault()
+        input.current?.focus()
+        setOpen(true)
+      }
+    }
+    const away = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('keydown', key)
+    document.addEventListener('mousedown', away)
+    return () => {
+      document.removeEventListener('keydown', key)
+      document.removeEventListener('mousedown', away)
+    }
+  }, [])
+
+  if (!isLoaded || !isSignedIn) return <div className="flex-1" />
+
+  const apps: Spot[] = PRODUCTS.filter(p => p.appHref).map(p => ({ label: p.name, hint: p.tagline || 'Open', href: p.appHref!, app: p.name, words: p.base }))
+  const all = [...apps, ...ACCOUNT_SPOTS, ...PAGE_SPOTS]
+  const term = q.trim().toLowerCase()
+  const found = term ? all.filter(s => `${s.label} ${s.hint} ${s.words || ''}`.toLowerCase().includes(term)) : [...apps, ...ACCOUNT_SPOTS]
+  const pick = (s: Spot) => {
+    setOpen(false)
+    setQ('')
+    input.current?.blur()
+    if (s.app) openApp(s.href, s.app)
+    else router.push(s.href)
+  }
+
+  return (
+    <div className="flex flex-1 justify-center px-4">
+      <div ref={box} className="relative hidden w-full max-w-[460px] md:block">
+        <svg className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6B6785]" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          ref={input}
+          value={q}
+          onChange={e => {
+            setQ(e.target.value)
+            setAt(0)
+            setOpen(true)
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={e => {
+            if (e.key === 'ArrowDown') { e.preventDefault(); setAt(i => Math.min(i + 1, found.length - 1)) }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); setAt(i => Math.max(i - 1, 0)) }
+            else if (e.key === 'Enter' && found[at]) { e.preventDefault(); pick(found[at]) }
+            else if (e.key === 'Escape') { setOpen(false); input.current?.blur() }
+          }}
+          placeholder="Search bhusku"
+          aria-label="Search bhusku"
+          className="h-10 w-full rounded-full border border-[#DCD7EE] bg-white pl-11 pr-14 text-[14px] text-[#13111E] outline-none transition-colors placeholder:text-[#8A86A8] hover:border-[#BDB5E6] focus:border-[#7C6FE0]"
+        />
+        <kbd className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 rounded-[6px] border border-[#E4DFFA] px-1.5 text-[11px] font-semibold text-[#9A95BC]">/</kbd>
+        {open && (
+          <div className="absolute left-0 right-0 top-12 z-[210] overflow-hidden rounded-[16px] border border-[#EFEBFF] bg-white py-2 shadow-[0_20px_60px_-20px_rgba(19,17,30,0.35)]">
+            {found.length ? (
+              found.map((s, i) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  onMouseEnter={() => setAt(i)}
+                  onClick={() => pick(s)}
+                  className={`flex w-full items-center gap-3 px-4 py-2 text-left ${i === at ? 'bg-[#F6F4FF]' : ''}`}
+                >
+                  {s.app ? <BhuskuMark size={26} /> : <span className="grid h-[26px] w-[26px] place-items-center rounded-[8px] bg-[#F1EEFF] text-[12px] font-bold text-[#685DBC]">{s.label[0]}</span>}
+                  <span className="min-w-0">
+                    <span className="block text-[13.5px] font-bold text-[#13111E]">{s.label}</span>
+                    <span className="block truncate text-[12px] text-[#8A86A8]">{s.hint}</span>
+                  </span>
+                  {s.app && <span className="ml-auto text-[11px] font-semibold text-[#9A95BC]">Open</span>}
+                </button>
+              ))
+            ) : (
+              <p className="px-4 py-3 text-[13px] text-[#8A86A8]">Nothing called that. Try an app name, directory or plan.</p>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** Help, as a round icon beside the account, with a rule before it. Signed in only. */
+export function NavHelp() {
+  const { isLoaded, isSignedIn } = useAuth()
+  const path = usePathname()
+  if (!isLoaded || !isSignedIn) return null
+  return (
+    <>
+      <span className="mr-2 hidden h-7 w-px bg-[#E4DFFA] sm:block" aria-hidden="true" />
+      <Link
+        href="/contact"
+        aria-label="Help"
+        title="Help"
+        className={`mr-1 grid h-10 w-10 place-items-center rounded-full no-underline transition-colors hover:bg-[#F6F4FF] ${path === '/contact' ? 'bg-[#F1EEFF]' : ''}`}
+      >
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#13111E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01" />
+        </svg>
+      </Link>
+    </>
+  )
 }

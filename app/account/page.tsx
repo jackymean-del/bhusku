@@ -9,10 +9,8 @@ export const metadata: Metadata = {
 
 export default function AccountPage() {
   return (
-    <BrandChrome footer={false}>
-      <div className="min-h-[calc(100vh-58px)] bg-[#F7F6FB]">
-        <AccountHome />
-      </div>
+    <BrandChrome bg="bg-[#F7F6FB]">
+      <AccountHome />
     </BrandChrome>
   )
 }
