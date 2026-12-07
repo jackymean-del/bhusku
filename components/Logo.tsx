@@ -18,7 +18,7 @@ interface MarkProps {
 }
 
 /** The curl: stem, bowl, and the line turning back inside it. */
-export const CURL = 'M31 21 C28.5 39 28 56 33.5 67 C39 77.5 48.5 80.5 56.5 80.5 C68.5 80.5 76.5 72.5 76.5 61 C76.5 50.5 70 43 61.5 43 C54.5 43 49.5 48 49.5 55 C49.5 59 51 62 53.5 65'
+export const CURL = 'M31 21 C28.5 39 28 56 33.5 67 C39 77.5 48.5 80.5 56.5 80.5 C68.5 80.5 76.5 70.5 76.5 56.1 C76.5 43 70 33.6 61.5 33.6 C54.5 33.6 49.5 39.9 49.5 48.4 C49.5 53.6 51 57.4 53.5 61.1'
 
 export function BhuskuMark({ size = 34, animate = false, className = '', style }: MarkProps) {
   return (
