@@ -4,7 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDir } from './DataPage'
 import { Dialog } from './Dialog'
 import { Upload } from './Upload'
-import { download, fieldLabel, mask, plural, toCSV, ui, type Field, type Kind, type Person } from './lib'
+import { FieldsEditor } from './Fields'
+import { FieldInput } from './FieldInput'
+import { download, fieldLabel, formatID, mask, plural, toCSV, ui, type Field, type Kind, type Person } from './lib'
 
 const DEFAULT_COLUMNS: Record<Kind, string[]> = {
   student: ['ref_no', 'full_name', 'level', 'section', 'roll_no', 'guardian1_name', 'guardian1_phone', 'status'],
@@ -24,6 +26,7 @@ export function People({ kind }: { kind: Kind }) {
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [editing, setEditing] = useState<Person | 'new' | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [customizing, setCustomizing] = useState(false)
   const [moveTo, setMoveTo] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -44,7 +47,11 @@ export function People({ kind }: { kind: Kind }) {
 
   const levels = data.levels || []
   const sections = (data.sections || []).filter(s => s.sessionId === sessionId)
-  const columns = DEFAULT_COLUMNS[kind].map(k => fields.find(f => f.key === k)).filter((f): f is Field => !!f)
+  // The usual columns the organization still uses, then its own fields, up to 9.
+  const columns = [
+    ...DEFAULT_COLUMNS[kind].map(k => fields.find(f => f.key === k)).filter((f): f is Field => !!f),
+    ...fields.filter(f => !f.builtin && f.type !== 'paragraph'),
+  ].slice(0, 9)
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -140,6 +147,9 @@ export function People({ kind }: { kind: Kind }) {
               {reveal ? 'Hide personal details' : 'Show personal details'}
             </button>
           )}
+          {data.role === 'admin' && data.schema && (
+            <button type="button" className={ui.secondary} onClick={() => setCustomizing(true)}>Customize fields</button>
+          )}
           <button type="button" className={ui.secondary} onClick={exportCSV} disabled={!shown.length}>Export CSV</button>
           <button type="button" className={ui.secondary} onClick={() => setUploading(true)}>Bulk upload</button>
           <button type="button" className={ui.primary} onClick={() => setEditing('new')}>Add {kind === 'student' ? 'student' : 'staff member'}</button>
@@ -219,6 +229,8 @@ export function People({ kind }: { kind: Kind }) {
         </Dialog>
       )}
 
+      {customizing && <FieldsEditor kind={kind} onClose={() => setCustomizing(false)} />}
+
       {editing && (
         <PersonEditor
           kind={kind}
@@ -237,6 +249,7 @@ export function People({ kind }: { kind: Kind }) {
 function PersonEditor({ kind, person, onClose, onSaved }: { kind: Kind; person: Person | null; onClose: () => void; onSaved: () => void }) {
   const { data, labels, api, sessionId } = useDir()
   const fields = data.fields?.[kind] || []
+  const rule = data.idRules?.[kind]
   const [values, setValues] = useState<Record<string, string>>(() => ({ ...(person?.fields || {}) }))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -281,39 +294,27 @@ function PersonEditor({ kind, person, onClose, onSaved }: { kind: Kind; person: 
         <div className="grid gap-3.5 sm:grid-cols-2">
           {fields.map(f => {
             const id = `f-${f.key}`
-            const wide = f.key === 'full_name' || f.key === 'address' || f.key === 'subjects'
-            const list = f.key === 'level' ? levelNames : f.key === 'section' ? sectionNames : null
+            const wide = f.key === 'full_name' || f.type === 'paragraph' || f.type === 'multiselect' || f.type === 'radio' || f.type === 'list' || f.key === 'address'
+            const list = f.key === 'level' ? levelNames : f.key === 'section' ? sectionNames : undefined
+            const auto = f.key === 'ref_no' && !person && rule?.mode === 'auto'
+            const required = !person && !f.placement && (f.required || f.key === 'full_name' || (f.key === 'ref_no' && !auto))
             return (
-              <label key={f.key} htmlFor={id} className={`block ${wide ? 'sm:col-span-2' : ''}`}>
-                <span className="text-[12px] font-bold text-[#4B5275]">
+              <div key={f.key} className={wide ? 'sm:col-span-2' : ''}>
+                <label htmlFor={id} className="text-[12px] font-bold text-[#4B5275]">
                   {fieldLabel(f, labels)}
-                  {(f.key === 'ref_no' || f.key === 'full_name') && !person ? ' *' : ''}
+                  {required ? ' *' : ''}
                   {f.sensitive ? <span className="ml-1 font-semibold text-[#B3A9D9]">(personal)</span> : null}
-                </span>
-                {f.type === 'choice' ? (
-                  <select id={id} className={`${ui.input} mt-1 w-full`} value={values[f.key] || ''} onChange={e => set(f.key, e.target.value)}>
-                    <option value="">-</option>
-                    {f.choices?.map(c => <option key={c} value={c}>{f.key === 'status' ? c[0].toUpperCase() + c.slice(1) : c}</option>)}
-                  </select>
-                ) : (
-                  <>
-                    <input
-                      id={id}
-                      className={`${ui.input} mt-1 w-full`}
-                      type={f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'phone' ? 'tel' : 'text'}
-                      value={values[f.key] || ''}
-                      list={list ? `${id}-list` : undefined}
-                      disabled={f.placement && !sessionId}
-                      onChange={e => set(f.key, e.target.value)}
-                    />
-                    {list && (
-                      <datalist id={`${id}-list`}>
-                        {list.map(n => <option key={n} value={n} />)}
-                      </datalist>
-                    )}
-                  </>
-                )}
-              </label>
+                </label>
+                <FieldInput
+                  id={id}
+                  field={f}
+                  value={values[f.key] || ''}
+                  onChange={v => set(f.key, v)}
+                  suggestions={list}
+                  disabled={f.placement && !sessionId}
+                  placeholder={auto && rule ? `Created automatically if left empty (next: ${formatID(rule.format, rule.next, data.idYear || new Date().getFullYear())})` : undefined}
+                />
+              </div>
             )
           })}
         </div>

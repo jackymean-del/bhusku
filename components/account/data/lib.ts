@@ -7,16 +7,61 @@
 export type Kind = 'student' | 'staff'
 export const KINDS: Kind[] = ['student', 'staff']
 
+export type FieldType = 'text' | 'paragraph' | 'number' | 'date' | 'email' | 'phone' | 'url' | 'checkbox' | 'radio' | 'dropdown' | 'multiselect' | 'list'
+
 export type Field = {
   key: string
   label: string
   kinds: Kind[]
-  type: 'text' | 'date' | 'email' | 'phone' | 'list' | 'choice'
+  type: FieldType
   choices?: string[]
+  required?: boolean
+  builtin?: boolean
+  hidden?: boolean
+  locked?: boolean
   sensitive?: boolean
   placement?: boolean
   aliases?: string[]
 }
+
+/** What each field type is called, with a hint. */
+export const TYPE_INFO: Record<FieldType, { label: string; hint: string }> = {
+  text: { label: 'Short text', hint: 'One line' },
+  paragraph: { label: 'Paragraph', hint: 'Several lines' },
+  number: { label: 'Number', hint: 'Digits only' },
+  date: { label: 'Date', hint: 'Day, month, year' },
+  email: { label: 'Email', hint: 'An email address' },
+  phone: { label: 'Phone', hint: 'A phone number' },
+  url: { label: 'Link', hint: 'A web address' },
+  checkbox: { label: 'Checkbox', hint: 'Yes or no' },
+  radio: { label: 'Radio buttons', hint: 'Pick one, all shown' },
+  dropdown: { label: 'Dropdown', hint: 'Pick one from a list' },
+  multiselect: { label: 'Multiple choice', hint: 'Pick any number' },
+  list: { label: 'List', hint: 'Several values, comma separated' },
+}
+
+export const hasChoices = (t: FieldType) => t === 'radio' || t === 'dropdown' || t === 'multiselect'
+
+export type IDRule = { mode: 'manual' | 'auto'; format: string; next: number }
+
+/** An ID number from a format: "{seq}/{yy}" with 1211 and 2026 gives "1211/26". */
+export function formatID(format: string, seq: number, year: number) {
+  return format.trim().replace(/\{(seq(?::(\d))?|yy|yyyy)\}/g, (_, tok: string, pad?: string) => {
+    if (tok === 'yy') return String(year % 100).padStart(2, '0')
+    if (tok === 'yyyy') return String(year)
+    return pad ? String(seq).padStart(Number(pad), '0') : String(seq)
+  })
+}
+
+/** Why a format cannot be used, or ''. Matches the server's check. */
+export function formatProblem(format: string) {
+  const f = format.trim()
+  if (!f || f.length > 40) return 'The format needs 1 to 40 characters.'
+  if (!f.includes('{seq')) return 'The format needs {seq}, the running number.'
+  if (/[{}]/.test(f.replace(/\{(seq(?::\d)?|yy|yyyy)\}/g, ''))) return 'The format can use {seq}, {seq:4}, {yy} and {yyyy}.'
+  return ''
+}
+
 export type Session = { id: string; name: string; startsOn: string; endsOn: string; current: boolean }
 export type Level = { id: string; name: string; rank: number }
 export type Section = { id: string; sessionId: string; levelId: string; name: string; leadId: string; count: number }
@@ -28,7 +73,10 @@ export type Overview = {
   org: { name: string; kind?: 'education' | 'organization'; labels?: Partial<Labels> }
   sealed?: boolean
   fields?: Record<Kind, Field[]>
-  catalogue?: Field[]
+  schema?: Record<Kind, Field[]>
+  idRules?: Record<Kind, IDRule>
+  idYear?: number
+  types?: FieldType[]
   sessions?: Session[]
   currentSessionId?: string
   levels?: Level[]
@@ -51,8 +99,8 @@ export function labelsOf(o: Overview['org']): Labels {
 
 /** A field's label, using the organization's words for level and section. */
 export function fieldLabel(f: Field, l: Labels) {
-  if (f.key === 'level') return l.level
-  if (f.key === 'section') return l.section
+  if (f.key === 'level' && f.label === 'Level') return l.level
+  if (f.key === 'section' && f.label === 'Section') return l.section
   return f.label
 }
 

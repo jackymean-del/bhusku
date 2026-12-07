@@ -45,17 +45,28 @@ export function Upload({ kind, onSaved }: { kind: Kind; onSaved?: () => void }) 
   }
 
 
+  const rule = data.idRules?.[kind]
+  const auto = rule?.mode === 'auto'
+  const refName = fields.find(f => f.key === 'ref_no')?.label || 'ID number'
+
+  // Every field in use, in the organization's order. A second row says what
+  // each column takes, so the sheet explains itself.
   const template = () => {
-    const keys = kind === 'student'
-      ? ['ref_no', 'full_name', 'level', 'section', 'roll_no', 'gender', 'dob', 'guardian1_name', 'guardian1_relation', 'guardian1_phone', 'guardian1_email', 'guardian2_name', 'guardian2_phone', 'address']
-      : ['ref_no', 'full_name', 'designation', 'department', 'subjects', 'email', 'phone', 'gender', 'joining_date']
-    const cols = keys.map(k => fields.find(f => f.key === k)).filter(Boolean).map(f => fieldLabel(f!, labels))
-    download(`${kind === 'student' ? 'students' : 'staff'}-template.csv`, toCSV([cols]))
+    const cols = fields.filter(f => f.key !== 'status')
+    const hint = (f: (typeof cols)[number]) => {
+      if (f.key === 'ref_no' && auto) return 'Leave empty to create automatically'
+      const req = f.required || f.key === 'full_name' ? 'Required. ' : ''
+      if (f.choices?.length) return `${req}${f.type === 'multiselect' ? 'Any of' : 'One of'}: ${f.choices.join(' / ')}`
+      const t: Record<string, string> = { date: 'Date, e.g. 2014-05-21', checkbox: 'Yes or No', number: 'Number', email: 'Email', phone: 'Phone', url: 'Web address', list: 'Separate with commas', paragraph: 'Text' }
+      return req + (t[f.type] || (f.placement ? 'Name as used in your structure' : 'Text'))
+    }
+    const rows = [cols.map(f => fieldLabel(f, labels)), cols.map(hint)]
+    download(`${kind === 'student' ? 'students' : 'staff'}-template.csv`, toCSV(rows))
   }
 
   const mapped = map.filter(Boolean)
   const dupes = mapped.filter((k, i) => mapped.indexOf(k) !== i)
-  const hasRef = mapped.includes('ref_no') || (kind === 'staff' && mapped.includes('email'))
+  const hasRef = auto || mapped.includes('ref_no') || (kind === 'staff' && mapped.includes('email'))
   const hasName = mapped.includes('full_name')
   const placement = mapped.some(k => k === 'level' || k === 'section' || k === 'roll_no')
   const ready = table && hasRef && hasName && dupes.length === 0 && (!placement || sessionId)
@@ -64,7 +75,10 @@ export function Upload({ kind, onSaved }: { kind: Kind; onSaved?: () => void }) 
     if (!table) return
     setBusy(true)
     setError('')
-    const rows = table.slice(1).map(r => {
+    // Skip the template's explanation row if it was left in.
+    const skip = table[1]?.some(c => /^(Required\.|Leave empty to create automatically|One of: |Any of: )/.test(c.trim())) ? 1 : 0
+    const body = table.slice(1 + skip)
+    const rows = body.map(r => {
       const o: Record<string, string> = {}
       map.forEach((k, i) => { if (k && r[i] !== undefined && r[i].trim() !== '') o[k] = r[i] })
       return o
@@ -81,7 +95,7 @@ export function Upload({ kind, onSaved }: { kind: Kind; onSaved?: () => void }) 
         total.updated += r.updated
         total.skipped += r.skipped
         // The sheet's row number: heading is row 1.
-        total.errors.push(...r.errors.map(e => ({ row: e.row + i + 1, message: e.message })))
+        total.errors.push(...r.errors.map(e => ({ row: e.row + i + 1 + skip, message: e.message })))
       }
       setResult(total)
       setTable(null)
@@ -106,7 +120,7 @@ export function Upload({ kind, onSaved }: { kind: Kind; onSaved?: () => void }) 
         <button type="button" className={ui.secondary} onClick={template}>Download template</button>
       </div>
       <p className="mt-3 max-w-[720px] text-[12.5px] leading-[1.6] text-[#8A86A8]">
-        The first row must be the column headings. Each person needs an ID number ({kind === 'student' ? 'admission number' : 'employee ID'}) and a name. Uploading again updates the same people; empty cells do not erase anything.
+        The first row must be the column headings. Each person needs {auto ? `a name; an empty ${refName.toLowerCase()} is created automatically` : `a ${refName.toLowerCase()} and a name`}. The template has every field you use; its second row only explains them. Uploading again updates the same people; empty cells do not erase anything.
         {session ? ` ${labels.level}, ${labels.section.toLowerCase()} and roll number go into ${session.name}.` : ''}
       </p>
 
@@ -142,7 +156,7 @@ export function Upload({ kind, onSaved }: { kind: Kind; onSaved?: () => void }) 
             </div>
           </div>
           {progress && <p className="mt-3 text-[12.5px] text-[#685DBC]">{progress}</p>}
-          {!hasRef && <p className="mt-3 text-[12.5px] text-[#B54708]">Choose which column is the ID number{kind === 'staff' ? ' (or email)' : ''}.</p>}
+          {!hasRef && <p className="mt-3 text-[12.5px] text-[#B54708]">Choose which column is the {refName.toLowerCase()}{kind === 'staff' ? ' (or email)' : ''}.</p>}
           {!hasName && <p className="mt-1 text-[12.5px] text-[#B54708]">Choose which column is the full name.</p>}
           {dupes.length > 0 && <p className="mt-1 text-[12.5px] text-[#B54708]">Two columns are matched to the same field.</p>}
           {placement && !sessionId && <p className="mt-1 text-[12.5px] text-[#B54708]">Create a {labels.session.toLowerCase()} first: {labels.level.toLowerCase()} and {labels.section.toLowerCase()} belong to one.</p>}

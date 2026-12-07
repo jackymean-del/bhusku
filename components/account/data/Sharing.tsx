@@ -37,7 +37,7 @@ function AppAccess({ app, disabled }: { app: string; disabled: boolean }) {
   const [draft, setDraft] = useState<Record<Kind, string[]>>(current)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const catalogue = (data.catalogue || []).filter(f => f.kinds.includes(kind))
+  const catalogue = (data.schema?.[kind] || []).filter(f => !f.hidden)
   const summary = (k: Kind) => (current[k].length ? `${current[k].length} fields` : 'No access')
   const changed = JSON.stringify(draft[kind]) !== JSON.stringify(current[kind])
 
