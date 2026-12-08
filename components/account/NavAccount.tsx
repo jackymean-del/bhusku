@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useAuth, useClerk, useUser } from '@clerk/react'
-import { BhuskuMark } from '@/components/Logo'
+import { BhuskuMark, Wordmark } from '@/components/Logo'
 import { BRAND, PRODUCTS } from '@/lib/site'
 import { useEdu } from './EduGate'
 
@@ -50,10 +50,7 @@ export function AppsMenu({ align = 'left' }: { align?: 'left' | 'right' } = {}) 
             {PRODUCTS.map(p => {
               const tile = (
                 <>
-                  <BhuskuMark size={36} />
-                  <span className="mt-1.5 text-[13px] font-bold text-[#13111E]">
-                    {p.base}<span className="text-[#685DBC]">U</span>
-                  </span>
+                  <Wordmark base={p.base} className="py-2 text-[19px]" />
                   {p.status === 'soon' && <span className="text-[9.5px] font-bold uppercase tracking-wide text-[#B7791F]">Soon</span>}
                 </>
               )

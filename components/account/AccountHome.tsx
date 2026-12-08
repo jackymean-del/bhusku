@@ -12,7 +12,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useAuth, useUser } from '@clerk/react'
 import { AccountSettings } from './AccountSettings'
-import { BhuskuMark, CURL } from '@/components/Logo'
+import { BhuskuMark, CURL, Wordmark } from '@/components/Logo'
 import { PRODUCTS, BRAND } from '@/lib/site'
 import { EduPlan } from './EduPlan'
 import { useEdu, type EduStatus } from './EduGate'
@@ -36,9 +36,13 @@ const lineOf = (p: { name: string; tagline?: string }) => LINES[p.name] || p.tag
 /** An app's name set as its logo: the base in ink, the U in the family purple. */
 function AppName({ base, size, dark = false, muted = false }: { base: string; size: number; dark?: boolean; muted?: boolean }) {
   return (
-    <span className="font-black leading-none" style={{ fontSize: size, letterSpacing: `${-size * 0.035}px` }}>
-      <span className={dark ? 'text-white' : muted ? 'text-[#9A95BC]' : 'text-[#13111E]'}>{base}</span>
-      <span className={dark ? 'text-[#B3A9FF]' : muted ? 'text-[#C9C3E6]' : 'text-[#7C6FE0]'}>U</span>
+    <span style={{ fontSize: size }}>
+      <Wordmark
+        base={base}
+        ink={dark ? '#FFFFFF' : muted ? '#9A95BC' : '#13111E'}
+        color={dark ? '#B3A9FF' : muted ? '#C9C3E6' : '#685DBC'}
+        dot={muted ? '#E5CF9F' : undefined}
+      />
     </span>
   )
 }
@@ -132,6 +136,7 @@ function HeroArt() {
         </defs>
         <g className="bm-animate" transform="translate(69.6 41.6) scale(1.15)" filter="url(#heroShade)">
           <path className="bm-u" d={CURL} pathLength={100} fill="none" stroke="url(#heroMetal)" strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
+          <circle className="bm-knob" cx="65.4" cy="29.8" r="5.9" fill="#D4920E" />
         </g>
       </svg>
     </div>

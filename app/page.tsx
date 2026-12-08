@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BrandChrome } from '@/components/BrandChrome'
-import { BhuskuMark } from '@/components/Logo'
+import { Wordmark } from '@/components/Logo'
 import { HeroNet } from '@/components/HeroNet'
 import { HeroSlides } from '@/components/HeroSlides'
 import { Reveal } from '@/components/Reveal'
@@ -32,9 +32,7 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
 // A product's wordmark: its name with the capital U in the brand purple.
 function ProductName({ p, className = '' }: { p: Pick<Product, 'base'>; className?: string }) {
   return (
-    <span className={`font-black tracking-[-0.4px] text-[#13111E] ${className}`}>
-      {p.base}<span className="text-[#685DBC]">U</span>
-    </span>
+    <Wordmark base={p.base} className={className} />
   )
 }
 
@@ -43,7 +41,6 @@ function ProductCard({ p }: { p: Product }) {
   const body = (
     <div className={`flex h-full flex-col rounded-[18px] border bg-white p-7 transition-all ${live ? 'bm-hover border-[#E8E4FF] hover:border-[#D2C9FF]' : 'border-dashed border-[#E0D9F5] bg-white/60'}`}>
       <div className="flex items-center gap-3">
-        <BhuskuMark size={40} />
         <ProductName p={p} className="text-[20px]" />
         {live ? (
           <span className="rounded-full bg-[#EDFBF3] px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[#16A34A]">Live</span>
@@ -172,9 +169,8 @@ export default function Home() {
                   <div className="relative mt-5 grid grid-cols-2 gap-3">
                     {PRODUCTS.map(p => (
                       <div key={p.name} className={`flex items-center gap-2.5 rounded-[14px] px-3.5 py-3 ${p.status === 'live' ? 'bg-white/[0.08]' : 'border border-dashed border-white/20'}`}>
-                        <BhuskuMark size={26} />
                         <div className="leading-tight">
-                          <div className="text-[14px] font-bold text-white">{p.base}<span className="text-[#B3A9FF]">U</span></div>
+                          <Wordmark base={p.base} className="text-[16px]" ink="#FFFFFF" color="#B3A9FF" />
                           <div className={`text-[10.5px] font-semibold uppercase tracking-wide ${p.status === 'live' ? 'text-[#6EE7A0]' : 'text-[#E8B54A]'}`}>
                             {p.status === 'live' ? 'Live' : 'Coming soon'}
                           </div>

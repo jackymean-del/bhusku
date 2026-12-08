@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { BhuskuMark } from '@/components/Logo'
+import { Wordmark } from '@/components/Logo'
 import { AppsMenu, NavAccount, NavHelp, NavLinks, NavPill, NavSearch } from '@/components/account/NavAccount'
 import { BRAND, PRODUCTS } from '@/lib/site'
 
@@ -52,8 +52,7 @@ export function BrandChrome({ children, footer = true, bg = 'bg-white' }: { chil
       <nav className="sticky top-0 z-[200] flex h-[60px] items-center border-b border-[#F0EDFF] bg-white/95 px-3 backdrop-blur-sm sm:px-6">
         <AppsMenu />
         <Link href="/" aria-label="bhusku home" className="bm-hover ml-2 flex shrink-0 items-center gap-2.5 no-underline">
-          <BhuskuMark size={32} animate />
-          <span className="text-[20px] font-extrabold lowercase tracking-[-0.5px] text-[#13111E]">bhusku</span>
+          <Wordmark base="bhusk" className="text-[23px]" />
         </Link>
         <NavSearch />
         <NavLinks />
@@ -89,8 +88,7 @@ export function BrandChrome({ children, footer = true, bg = 'bg-white' }: { chil
             </div>
             <div className="mt-10 flex flex-col gap-3 border-t border-[#ECE6DC] pt-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2.5">
-                <BhuskuMark size={26} />
-                <span className="text-[18px] font-extrabold lowercase tracking-[-0.4px] text-[#13111E]">bhusku</span>
+                <Wordmark base="bhusk" className="text-[20px]" />
               </div>
               <p className="text-[12px] text-[#9A95BC]">© {new Date().getFullYear()} bhusku · Sambalpur, Odisha, India</p>
             </div>

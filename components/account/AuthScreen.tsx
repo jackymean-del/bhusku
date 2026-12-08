@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { BhuskuMark } from '@/components/Logo'
+import { Wordmark } from '@/components/Logo'
 import { PRODUCTS } from '@/lib/site'
 import { BhuskuAuthForm } from './BhuskuAuthForm'
 
@@ -75,8 +75,7 @@ export function AuthScreen({ mode }: { mode: 'in' | 'up' }) {
       <div className="grid min-h-screen bg-[#FAF9F5] lg:grid-cols-2">
         <div className="flex flex-col px-6 py-8 sm:px-12">
           <Link href="/" className="flex items-center gap-2.5 no-underline">
-            <BhuskuMark size={32} />
-            <span className="text-[19px] font-extrabold tracking-[-0.4px] text-[#13111E]">bhusku</span>
+            <Wordmark base="bhusk" className="text-[22px]" />
           </Link>
           <div className="flex flex-1 flex-col items-center justify-center gap-5 py-10">
             <div className="text-center">
