@@ -496,18 +496,20 @@ function Home() {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1320px] gap-8 px-4 py-6 sm:px-6 lg:py-8">
-      {/* Left menu */}
-      <nav className="sticky top-[82px] hidden h-fit w-[200px] shrink-0 flex-col lg:flex">
+    <div className="flex">
+      {/* The menu down the left edge, under the bar, as in every bhusku app. */}
+      <nav aria-label="Account" className="sticky top-[60px] hidden h-[calc(100vh-60px)] w-56 shrink-0 flex-col border-r border-[#F0EDFF] bg-white px-3 py-4 lg:flex">
         <div className="space-y-1">
           {tabs.map(t => (
             <button
               key={t}
               type="button"
               onClick={() => go(t)}
-              className={`flex w-full items-center gap-3 rounded-[12px] px-3.5 py-2.5 text-[14px] font-bold transition-colors ${tab === t ? 'bg-white text-[#13111E] shadow-[0_1px_0_#ECE8FA,0_6px_18px_-10px_rgba(60,40,140,0.35)]' : 'text-[#6B6785] hover:bg-white/70 hover:text-[#13111E]'}`}
+              aria-current={tab === t ? 'page' : undefined}
+              className={`relative flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-[14px] transition-colors ${tab === t ? 'bg-[#F1EEFF] font-bold text-[#13111E]' : 'font-semibold text-[#6B6785] hover:bg-[#F7F6FB] hover:text-[#13111E]'}`}
             >
-              <Icon className={tab === t ? 'text-[#685DBC]' : ''}>{MENU_ICONS[t]}</Icon>
+              {tab === t && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-r bg-[#685DBC]" />}
+              <Icon size={18} className={tab === t ? 'text-[#685DBC]' : ''}>{MENU_ICONS[t]}</Icon>
               {MENU_NAMES[t]}
               {t === 'data' && waiting > 0 && <Pulse n={waiting} />}
             </button>
@@ -515,7 +517,7 @@ function Home() {
         </div>
       </nav>
 
-      <main className="min-w-0 flex-1">
+      <main className="mx-auto min-w-0 max-w-[1240px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {/* Phone and tablet menu */}
         <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
           {tabs.map(t => (
