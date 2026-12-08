@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useAuth, UserButton } from '@clerk/react'
+import { useAuth, useClerk, useUser } from '@clerk/react'
 import { BhuskuMark } from '@/components/Logo'
 import { BRAND, PRODUCTS } from '@/lib/site'
 import { useEdu } from './EduGate'
@@ -90,6 +90,61 @@ export function AppsMenu({ align = 'left' }: { align?: 'left' | 'right' } = {}) 
   )
 }
 
+/** The account's avatar and its menu: bhusku's own, with no Clerk screens. */
+function AvatarMenu({ team }: { team: boolean }) {
+  const { user } = useUser()
+  const { signOut } = useClerk()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [open])
+  const name = user?.fullName || user?.firstName || ''
+  const email = user?.primaryEmailAddress?.emailAddress || ''
+  const initials = (name || email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join('') || '?'
+  const item = 'flex w-full items-center rounded-[10px] px-3 py-2 text-left text-[13.5px] font-semibold text-[#13111E] no-underline hover:bg-[#F6F4FF]'
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-label="Your account"
+        aria-expanded={open}
+        onClick={() => setOpen(o => !o)}
+        className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#8879EC,#6F62D9)] text-[13px] font-bold text-white ring-2 ring-white transition-shadow hover:ring-[#E4DFFA]"
+      >
+        {user?.hasImage ? <img src={user.imageUrl} alt="" className="h-full w-full object-cover" /> : initials}
+      </button>
+      {open && (
+        <div className="absolute right-0 top-12 z-[210] w-[260px] rounded-[16px] border border-[#EFEBFF] bg-white p-2 shadow-[0_20px_60px_-20px_rgba(19,17,30,0.35)]">
+          <div className="px-3 pb-3 pt-2">
+            <p className="truncate text-[14px] font-bold text-[#13111E]">{name || 'Your account'}</p>
+            {email && <p className="truncate text-[12.5px] text-[#8A86A8]">{email}</p>}
+          </div>
+          <div className="border-t border-[#F1EEFA] pt-1.5">
+            <Link href="/account" onClick={() => setOpen(false)} className={item}>Your apps</Link>
+            <Link href="/account?tab=settings" onClick={() => setOpen(false)} className={item}>Account settings</Link>
+            {team && <Link href="/account?tab=owner" onClick={() => setOpen(false)} className={item}>Owner panel</Link>}
+          </div>
+          <div className="mt-1.5 border-t border-[#F1EEFA] pt-1.5">
+            <button type="button" onClick={() => void signOut({ redirectUrl: '/' })} className={`${item} text-[#6B6785]`}>
+              Sign out
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function NavAccount() {
   const { isLoaded, isSignedIn } = useAuth()
   const team = useEdu().status?.source === 'team'
@@ -98,18 +153,7 @@ export function NavAccount() {
       {!isLoaded ? (
         <span className="h-9 w-9 rounded-full bg-[#F1EEFF]" aria-hidden="true" />
       ) : isSignedIn ? (
-        <UserButton key={team ? 'team' : 'user'} appearance={{ elements: { avatarBox: { width: 36, height: 36 } } }}>
-          {team ? (
-            <UserButton.MenuItems>
-              <UserButton.Link label="Owner panel" href="/account?tab=owner" labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>★</span>} />
-              <UserButton.Link label="My apps and plan" href="/account" labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>▦</span>} />
-            </UserButton.MenuItems>
-          ) : (
-            <UserButton.MenuItems>
-              <UserButton.Link label="My apps and plan" href="/account" labelIcon={<span style={{ fontSize: 14, lineHeight: 1 }}>▦</span>} />
-            </UserButton.MenuItems>
-          )}
-        </UserButton>
+        <AvatarMenu team={team} />
       ) : (
         <Link
           href="/sign-in"

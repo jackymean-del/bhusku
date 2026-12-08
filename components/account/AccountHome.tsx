@@ -10,7 +10,8 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useAuth, useUser, UserProfile } from '@clerk/react'
+import { useAuth, useUser } from '@clerk/react'
+import { AccountSettings } from './AccountSettings'
 import { BhuskuMark, CURL } from '@/components/Logo'
 import { PRODUCTS, BRAND } from '@/lib/site'
 import { EduPlan } from './EduPlan'
@@ -543,9 +544,7 @@ function Home() {
         ) : tab === 'owner' && team ? (
           <OwnerPanel />
         ) : (
-          <div className="flex justify-center">
-            <UserProfile routing="hash" />
-          </div>
+          <AccountSettings />
         )}
 
       </main>
