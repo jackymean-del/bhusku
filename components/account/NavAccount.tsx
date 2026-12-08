@@ -196,19 +196,65 @@ const NAV = [
   { label: 'Contact', href: '/contact' },
 ]
 
-/** The nav's links, for visitors. Signed in, the search takes their place. */
+/**
+ * The nav's links, for visitors. Signed in, the search takes their place.
+ * Laid out in the bar only where they fit; on narrower windows they fold into
+ * a small menu, so they never run into the name.
+ */
 export function NavLinks() {
   const { isLoaded, isSignedIn } = useAuth()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [open])
   if (!isLoaded || isSignedIn) return null
-  const links = NAV
   return (
-    <div className="mr-6 hidden items-center gap-7 sm:flex">
-      {links.map(l => (
-        <Link key={l.label} href={l.href} className="whitespace-nowrap text-sm font-medium text-[#4B5275] no-underline transition-colors hover:text-[#7C6FE0]">
-          {l.label}
-        </Link>
-      ))}
-    </div>
+    <>
+      <div className="mr-6 hidden items-center gap-7 lg:flex">
+        {NAV.map(l => (
+          <Link key={l.label} href={l.href} className="whitespace-nowrap text-sm font-medium text-[#4B5275] no-underline transition-colors hover:text-[#7C6FE0]">
+            {l.label}
+          </Link>
+        ))}
+      </div>
+      <div ref={ref} className="relative mr-2 lg:hidden">
+        <button
+          type="button"
+          aria-label="Menu"
+          aria-expanded={open}
+          onClick={() => setOpen(o => !o)}
+          className={`grid h-10 w-10 place-items-center rounded-full transition-colors ${open ? 'bg-[#F1EEFF]' : 'hover:bg-[#F6F4FF]'}`}
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M2 5h14M2 13h14" stroke="#13111E" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </button>
+        {open && (
+          <div className="absolute right-0 top-12 z-[210] w-[220px] rounded-[16px] border border-[#EFEBFF] bg-white p-2 shadow-[0_20px_60px_-20px_rgba(19,17,30,0.35)]">
+            {NAV.map(l => (
+              <Link
+                key={l.label}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="block rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-[#13111E] no-underline hover:bg-[#F6F4FF]"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   )
 }
 
