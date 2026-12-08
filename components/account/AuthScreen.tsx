@@ -2,14 +2,14 @@
 
 /**
  * bhusku sign-in / sign-up: one account for every app. The form is on the
- * left; the right side shows what the account opens. Clerk uses hash routing
- * here because the site is a static export (one HTML file per page).
+ * left; the right side shows what the account opens. The form is bhusku's
+ * own (BhuskuAuthForm), the same one every app uses.
  */
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { SignIn, SignUp, useAuth } from '@clerk/react'
 import { BhuskuMark } from '@/components/Logo'
 import { PRODUCTS } from '@/lib/site'
+import { BhuskuAuthForm } from './BhuskuAuthForm'
 
 function AppsPanel() {
   return (
@@ -25,10 +25,9 @@ function AppsPanel() {
         </p>
         <div className="mt-8 grid grid-cols-2 gap-3">
           {PRODUCTS.map(p => (
-            <div key={p.name} className={`flex items-center gap-2.5 rounded-[14px] px-3.5 py-3 ${p.status === 'live' ? 'bg-white/[0.08]' : 'border border-dashed border-white/20'}`}>
-              <BhuskuMark size={26} />
+            <div key={p.name} className={`rounded-[14px] px-4 py-3 ${p.status === 'live' ? 'bg-white/[0.08]' : 'border border-dashed border-white/20'}`}>
               <div className="leading-tight">
-                <div className="text-[14px] font-bold">{p.base}<span className="text-[#B3A9FF]">U</span></div>
+                <div className="text-[17px] font-black tracking-[-0.5px]">{p.base}<span className="text-[#B3A9FF]">U</span></div>
                 <div className={`text-[10.5px] font-semibold uppercase tracking-wide ${p.status === 'live' ? 'text-[#6EE7A0]' : 'text-[#E8B54A]'}`}>
                   {p.status === 'live' ? 'Live' : 'Coming soon'}
                 </div>
@@ -41,37 +40,34 @@ function AppsPanel() {
   )
 }
 
-/** An email address passed in the link (?email=), as sent in a welcome email, to fill in the form. */
-function useLinkEmail(): string | null {
-  const [email, setEmail] = useState<string | null>(null)
+/**
+ * What the link brings: an email to fill in (?email=, from a welcome email),
+ * and where to go once signed in (?redirect_url=, only a bhusku address).
+ */
+function useLinkParams(): { email: string; home: string } | null {
+  const [v, setV] = useState<{ email: string; home: string } | null>(null)
   useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get('email') || ''
-    setEmail(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : '')
+    const q = new URLSearchParams(window.location.search)
+    const email = q.get('email') || ''
+    let home = '/account'
+    try {
+      const u = new URL(q.get('redirect_url') || '', window.location.origin)
+      if (u.protocol === 'https:' && (u.hostname === 'bhusku.com' || u.hostname.endsWith('.bhusku.com'))) home = u.href
+      else if (u.origin === window.location.origin && u.pathname !== window.location.pathname) home = u.pathname + u.search + u.hash
+    } catch {
+      /* no usable address: the account home */
+    }
+    setV({ email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '', home })
   }, [])
-  return email
+  return v
 }
 
 function Form({ mode }: { mode: 'in' | 'up' }) {
-  const { isLoaded, isSignedIn } = useAuth()
-  const email = useLinkEmail()
-  if (isLoaded && isSignedIn) {
-    return (
-      <div className="w-full max-w-[400px] rounded-[16px] border border-[#EFEBFF] bg-white p-7 text-center">
-        <p className="text-[15px] font-bold text-[#13111E]">You are already signed in.</p>
-        <Link href="/account" className="mt-4 inline-block rounded-[10px] bg-[#13111E] px-5 py-3 text-[14px] font-bold text-white no-underline">
-          Go to your apps →
-        </Link>
-      </div>
-    )
-  }
-  // Wait for the link's email, so the form starts with it filled in.
-  if (email === null) return null
-  const initialValues = email ? { emailAddress: email } : undefined
-  return mode === 'up' ? (
-    <SignUp key={email} routing="hash" signInUrl="/sign-in" initialValues={initialValues} appearance={{ elements: { header: { display: 'none' } } }} />
-  ) : (
-    <SignIn key={email} routing="hash" signUpUrl="/sign-up" initialValues={initialValues} appearance={{ elements: { header: { display: 'none' } } }} />
-  )
+  const link = useLinkParams()
+  // Wait for the link, so the form starts with its email filled in.
+  if (!link) return null
+  const keep = link.home === '/account' ? '' : `?redirect_url=${encodeURIComponent(link.home)}`
+  return <BhuskuAuthForm mode={mode} home={link.home} initialEmail={link.email} signInHref={`/sign-in${keep}`} signUpHref={`/sign-up${keep}`} />
 }
 
 export function AuthScreen({ mode }: { mode: 'in' | 'up' }) {
