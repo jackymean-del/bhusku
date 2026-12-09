@@ -5,7 +5,7 @@ import { ImageResponse } from 'next/og'
 // The picture shown when a page is shared or listed with an image: the
 // wordmark (name ending in the drawn U with its gold dot), what the product
 // is, and who makes it. Static PNG, rendered at build time.
-export const alt = 'bhusku: software for institutions, made by people'
+export const alt = 'bhusku: timetables, forms, report cards and daily planning'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 export const dynamic = 'force-static'
@@ -25,8 +25,8 @@ export default async function OpengraphImage() {
           </svg>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', fontSize: 66, fontWeight: 800, letterSpacing: -1.6, color: '#FFFFFF', lineHeight: 1.08, maxWidth: 1000 }}>Software for institutions, made by people</div>
-          <div style={{ display: 'flex', fontSize: 27, fontWeight: 500, color: '#9A95BC', marginTop: 22, maxWidth: 980, lineHeight: 1.4 }}>schedU timetables, formU forms and approvals, revU report cards and execU daily planning.</div>
+          <div style={{ display: 'flex', fontSize: 66, fontWeight: 800, letterSpacing: -1.6, color: '#FFFFFF', lineHeight: 1.08, maxWidth: 1000 }}>Timetables, forms, report cards and daily planning</div>
+          <div style={{ display: 'flex', fontSize: 27, fontWeight: 500, color: '#9A95BC', marginTop: 22, maxWidth: 980, lineHeight: 1.4 }}>schedU, formU, revU and execU for schools, colleges and organizations. Every app in one edU pack.</div>
         </div>
         <div style={{ display: 'flex', fontSize: 20, fontWeight: 500, color: '#6E6A92' }}>bhusku.com</div>
       </div>

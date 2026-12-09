@@ -18,7 +18,7 @@ export const BRAND = {
   // What search results and link previews show for the homepage.
   seoTitle: 'bhusku - Timetable, Forms, Report Card and Daily Planner Apps',
   seoDescription:
-    'Software for schools, colleges and organizations, made by people: schedU timetable generator, formU online form builder with approvals, revU report cards and results, and execU daily work planner. Human intelligence, not black-box AI.',
+    'schedU timetable generator, formU online form builder with approvals, revU report cards and results, and execU daily work planner, for schools, colleges and organizations.',
 }
 
 // Business identity shown on the site and policy pages. By the owner's choice
@@ -124,6 +124,14 @@ export const EDU_PACK = {
   offerEnds: '2027-01-30',
 }
 export const EDU_OFFER_ENDS_LABEL = new Date(EDU_PACK.offerEnds + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+// For search results and Google's summaries: the pack price, with the offer
+// while it lasts (worked out at build time; rebuild after the offer ends).
+export const EDU_OFFER_ON = new Date() <= new Date(EDU_PACK.offerEnds + 'T23:59:59+05:30')
+const inr = (n: number) => '₹' + n.toLocaleString('en-IN')
+export const EDU_PRICE_LINE = EDU_OFFER_ON
+  ? `Every app in one edU pack: New Year offer ${inr(EDU_PACK.offerYearlyINR)} a year or ${inr(EDU_PACK.offerMonthlyINR)} a month until ${new Date(EDU_PACK.offerEnds + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })} (regular ${inr(EDU_PACK.yearlyINR)} a year).`
+  : `Every app in one edU pack: ${inr(EDU_PACK.yearlyINR)} a year or ${inr(EDU_PACK.monthlyINR)} a month.`
+export const SEO_DESCRIPTION = `${BRAND.seoDescription} ${EDU_PRICE_LINE}`
 const pctOff = (regular: number, offer: number) => Math.floor(((regular - offer) / regular) * 100)
 export const EDU_OFFER_YEARLY_SAVING_INR = EDU_PACK.yearlyINR - EDU_PACK.offerYearlyINR
 export const EDU_OFFER_YEARLY_PCT = pctOff(EDU_PACK.yearlyINR, EDU_PACK.offerYearlyINR)

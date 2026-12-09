@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, DM_Mono } from "next/font/google";
 import "./globals.css";
-import { SITE_URL, BRAND, CLERK_PUBLISHABLE_KEY } from "@/lib/site";
+import { SITE_URL, BRAND, CLERK_PUBLISHABLE_KEY, SEO_DESCRIPTION } from "@/lib/site";
 import { AccountProvider } from "@/components/account/AccountProvider";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     default: BRAND.seoTitle,
     template: "%s · bhusku",
   },
-  description: BRAND.seoDescription,
+  description: SEO_DESCRIPTION,
   // Google ignores this tag; Bing and others still read it.
   keywords: [
     "bhusku", "schedU", "formU", "revU", "execU", "software for institutions",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "bhusku",
     title: BRAND.seoTitle,
-    description: BRAND.seoDescription,
+    description: SEO_DESCRIPTION,
   },
   twitter: { card: "summary_large_image" },
 };

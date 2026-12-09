@@ -6,7 +6,7 @@ import { HeroNet } from '@/components/HeroNet'
 import { HeroSlides } from '@/components/HeroSlides'
 import { Reveal } from '@/components/Reveal'
 import { HOME_REDIRECT_SCRIPT, SignedInToAccount } from '@/components/account/NavAccount'
-import { BRAND, PRODUCTS, BUSINESS, SCHEDU_URL, EDU_PACK, EDU_OFFER_YEARLY_SAVING_INR, EDU_OFFER_YEARLY_PCT, EDU_OFFER_MONTHLY_PCT, EDU_OFFER_ENDS_LABEL, type Product } from '@/lib/site'
+import { BRAND, PRODUCTS, BUSINESS, SCHEDU_URL, EDU_PACK, EDU_OFFER_YEARLY_SAVING_INR, EDU_OFFER_YEARLY_PCT, EDU_OFFER_MONTHLY_PCT, EDU_OFFER_ENDS_LABEL, EDU_OFFER_ON, EDU_PRICE_LINE, type Product } from '@/lib/site'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -26,6 +26,26 @@ const ORG_SCHEMA = {
       email: 'hello@bhusku.com',
       slogan: 'Heavy on craft. Full of energy.',
       brand: ['schedU', 'formU', 'revU', 'execU'].map(name => ({ '@type': 'Brand', name })),
+    },
+    {
+      '@type': 'Product',
+      '@id': 'https://bhusku.com/#edu-pack',
+      name: 'edU pack',
+      description: `Every bhusku app (schedU, formU, revU, execU and every new app as it launches) for one institution on one subscription. ${EDU_PRICE_LINE}`,
+      brand: { '@id': 'https://bhusku.com/#org' },
+      url: 'https://bhusku.com/#edu-pack',
+      offers: (EDU_OFFER_ON
+        ? [['Yearly, New Year offer', EDU_PACK.offerYearlyINR], ['Monthly, New Year offer', EDU_PACK.offerMonthlyINR]]
+        : [['Yearly', EDU_PACK.yearlyINR], ['Monthly', EDU_PACK.monthlyINR]]
+      ).map(([name, price]) => ({
+        '@type': 'Offer',
+        name,
+        price,
+        priceCurrency: 'INR',
+        availability: 'https://schema.org/InStock',
+        url: 'https://bhusku.com/#edu-pack',
+        ...(EDU_OFFER_ON ? { priceValidUntil: EDU_PACK.offerEnds } : {}),
+      })),
     },
     { '@type': 'WebSite', '@id': 'https://bhusku.com/#site', name: 'bhusku', url: 'https://bhusku.com', publisher: { '@id': 'https://bhusku.com/#org' } },
   ],
