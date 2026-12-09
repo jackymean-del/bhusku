@@ -90,7 +90,7 @@ export function BrandChrome({ children, footer = true, bg = 'bg-white' }: { chil
               <div className="flex items-center gap-2.5">
                 <Wordmark base="bhusk" className="text-[20px]" />
               </div>
-              <p className="text-[12px] text-[#9A95BC]">© {new Date().getFullYear()} bhusku · Sambalpur, Odisha, India</p>
+              <p className="text-[12px] text-[#9A95BC]">© {new Date().getFullYear()} bhusku</p>
             </div>
           </div>
         </footer>

@@ -18,7 +18,7 @@ export const BRAND = {
   // What search results and link previews show for the homepage.
   seoTitle: 'bhusku - Human-made software: schedU, formU, revU and execU',
   seoDescription:
-    'Human-made software from Sambalpur, India: schedU for timetables, formU for forms and approvals, revU for assessment and progress reports, and execU for daily work planning. Human intelligence, not black-box AI.',
+    'Human-made software: schedU for timetables, formU for forms and approvals, revU for assessment and progress reports, and execU for daily work planning. Human intelligence, not black-box AI.',
 }
 
 // Business identity shown on the site and policy pages. By the owner's choice
@@ -26,7 +26,6 @@ export const BRAND = {
 // phone number.
 export const BUSINESS = {
   email: 'hello@bhusku.com',
-  address: ['Bhusku', 'Sambalpur, Odisha', 'India'],
   jurisdiction: 'Sambalpur, Odisha', // courts of this place govern disputes
   // Kept in sync with schedU's plans (schedu.bhusku.com/pricing, the app's
   // subscription page and the backend billing config). Pro is priced per

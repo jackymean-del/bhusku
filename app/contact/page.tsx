@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { BrandChrome } from '@/components/BrandChrome'
 import { ContactForm } from './ContactForm'
-import { BRAND, BUSINESS } from '@/lib/site'
+import { BRAND } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -25,12 +25,6 @@ export default function ContactPage() {
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#9A95BC]">Email</div>
               <a href={`mailto:${BRAND.email}`} className="font-semibold text-[#7C6FE0] no-underline">{BRAND.email}</a>
-            </div>
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#9A95BC]">Address</div>
-              <address className="not-italic text-[#4B5275]">
-                {BUSINESS.address.map(line => <div key={line}>{line}</div>)}
-              </address>
             </div>
           </div>
         </div>

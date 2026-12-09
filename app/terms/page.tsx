@@ -17,7 +17,7 @@ export default function TermsPage() {
     >
       <Section heading="1. Who we are">
         <p>
-          These products are operated by <strong>bhusku</strong>, based in {BUSINESS.jurisdiction}, India. You can reach us at{' '}
+          These products are operated by <strong>bhusku</strong>, based in India. You can reach us at{' '}
           <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>.
         </p>
       </Section>
