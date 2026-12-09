@@ -23,10 +23,16 @@ export const metadata: Metadata = {
     template: "%s · bhusku",
   },
   description: BRAND.seoDescription,
+  // Google ignores this tag; Bing and others still read it.
+  keywords: [
+    "bhusku", "schedU", "formU", "revU", "execU", "software for institutions",
+    "school software", "college software", "school management software",
+    "timetable generator", "online form builder", "report card software", "daily work planner",
+  ],
   openGraph: {
     type: "website",
     siteName: "bhusku",
-    title: "bhusku - Heavy on craft. Full of energy.",
+    title: BRAND.seoTitle,
     description: BRAND.seoDescription,
   },
   twitter: { card: "summary_large_image" },

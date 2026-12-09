@@ -16,9 +16,9 @@ export const BRAND = {
   tagline: 'Heavy on craft. Full of energy.',
   email: 'hello@bhusku.com',
   // What search results and link previews show for the homepage.
-  seoTitle: 'bhusku - Human-made software: schedU, formU, revU and execU',
+  seoTitle: 'bhusku - Timetable, Forms, Report Card and Daily Planner Apps',
   seoDescription:
-    'Human-made software: schedU for timetables, formU for forms and approvals, revU for assessment and progress reports, and execU for daily work planning. Human intelligence, not black-box AI.',
+    'Software for schools, colleges and organizations, made by people: schedU timetable generator, formU online form builder with approvals, revU report cards and results, and execU daily work planner. Human intelligence, not black-box AI.',
 }
 
 // Business identity shown on the site and policy pages. By the owner's choice

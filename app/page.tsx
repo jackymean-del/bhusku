@@ -12,6 +12,25 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 }
 
+// Who makes the products, for search engines: the business, its site and its
+// apps. Each app's own site describes itself as a SoftwareApplication.
+const ORG_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': 'https://bhusku.com/#org',
+      name: 'bhusku',
+      url: 'https://bhusku.com',
+      logo: 'https://bhusku.com/apple-icon.png',
+      email: 'hello@bhusku.com',
+      slogan: 'Heavy on craft. Full of energy.',
+      brand: ['schedU', 'formU', 'revU', 'execU'].map(name => ({ '@type': 'Brand', name })),
+    },
+    { '@type': 'WebSite', '@id': 'https://bhusku.com/#site', name: 'bhusku', url: 'https://bhusku.com', publisher: { '@id': 'https://bhusku.com/#org' } },
+  ],
+}
+
 // Hero headline, split for the staggered word-reveal.
 const HERO_WORDS = [
   { t: 'Calm,', accent: true }, { t: 'capable', accent: true }, { t: 'software' },
@@ -70,6 +89,7 @@ function ProductCard({ p }: { p: Product }) {
 export default function Home() {
   return (
     <BrandChrome>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_SCHEMA) }} />
       <script dangerouslySetInnerHTML={{ __html: HOME_REDIRECT_SCRIPT }} />
       <SignedInToAccount />
       {/* ── Hero - first section after the nav ── */}
