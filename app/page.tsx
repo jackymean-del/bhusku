@@ -26,13 +26,23 @@ const ORG_SCHEMA = {
       email: 'hello@bhusku.com',
       slogan: 'Heavy on craft. Full of energy.',
       brand: ['schedU', 'formU', 'revU', 'execU'].map(name => ({ '@type': 'Brand', name })),
+      // Payments are final (see /refunds), so returns aren't offered. Google reads
+      // this one policy for every product on the site.
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'IN',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+      },
     },
     {
       '@type': 'Product',
       '@id': 'https://bhusku.com/#edu-pack',
       name: 'edU pack',
       description: `Every bhusku app (schedU, formU, revU, execU and every new app as it launches) for one institution on one subscription. ${EDU_PRICE_LINE}`,
-      brand: { '@id': 'https://bhusku.com/#org' },
+      // The share image (served as PNG, see public/_headers). Google needs a
+      // picture before it shows the pack in shopping results.
+      image: ['https://bhusku.com/opengraph-image'],
+      brand: { '@type': 'Brand', name: 'bhusku' },
       url: 'https://bhusku.com/#edu-pack',
       offers: (EDU_OFFER_ON
         ? [['Yearly, New Year offer', EDU_PACK.offerYearlyINR], ['Monthly, New Year offer', EDU_PACK.offerMonthlyINR]]
@@ -44,7 +54,19 @@ const ORG_SCHEMA = {
         priceCurrency: 'INR',
         availability: 'https://schema.org/InStock',
         url: 'https://bhusku.com/#edu-pack',
-        ...(EDU_OFFER_ON ? { priceValidUntil: EDU_PACK.offerEnds } : {}),
+        ...(EDU_OFFER_ON ? { validFrom: EDU_PACK.offerStarts, priceValidUntil: EDU_PACK.offerEnds } : {}),
+        // Nothing is shipped (see /delivery): the plan switches on once payment
+        // is confirmed, so delivery is free and takes no days.
+        shippingDetails: {
+          '@type': 'OfferShippingDetails',
+          shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'INR' },
+          shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' },
+          deliveryTime: {
+            '@type': 'ShippingDeliveryTime',
+            handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+            transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+          },
+        },
       })),
     },
     { '@type': 'WebSite', '@id': 'https://bhusku.com/#site', name: 'bhusku', url: 'https://bhusku.com', publisher: { '@id': 'https://bhusku.com/#org' } },
