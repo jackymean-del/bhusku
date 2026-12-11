@@ -120,6 +120,8 @@ export const EDU_PACK = {
   monthlyINR: 1333,
   offerYearlyINR: 7333,
   offerMonthlyINR: 733,
+  // First day of the inaugural offer (the day its prices went live).
+  offerStarts: '2026-12-03',
   // Last day of the inaugural offer. Move it to extend the offer.
   offerEnds: '2027-01-30',
 }
